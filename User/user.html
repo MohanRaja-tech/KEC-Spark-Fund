@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Spark Fund</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="user.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-decoration">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                <path d="M2 17l10 5 10-5"></path>
+                                <path d="M2 12l10 5 10-5"></path>
+                            </svg>
+                        </div>
+                        <h1 class="header-title">User details </h1>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <a href="registration.html" class="nav-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <line x1="20" y1="8" x2="20" y2="14"></line>
+                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                        </svg>
+                        <span>Registration</span>
+                    </a>
+                    <div class="user-badge">
+                        <div class="user-avatar" id="userAvatar">SU</div>
+                        <span id="userName">Student User</span>
+                    </div>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Stats Cards Section -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <!-- Registration Status Card -->
+                    <div class="stat-card stat-status">
+                        <div class="stat-card-glow"></div>
+                        <div class="stat-icon-wrapper">
+                            <div class="stat-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M9 11l3 3L22 4"></path>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Registration Status</p>
+                            <h3 class="stat-value" id="registrationStatus">Not Registered</h3>
+                            <div class="stat-badge" id="statusBadge">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="8"></circle>
+                                </svg>
+                                <span>Pending</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Progress Card -->
+                    <div class="stat-card stat-progress">
+                        <div class="stat-card-glow"></div>
+                        <div class="stat-icon-wrapper">
+                            <div class="stat-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Reviews Completed</p>
+                            <h3 class="stat-value"><span id="completedReviews">3</span>/4</h3>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="reviewProgress" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Review Card -->
+                    <div class="stat-card stat-date">
+                        <div class="stat-card-glow"></div>
+                        <div class="stat-icon-wrapper">
+                            <div class="stat-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Next Review</p>
+                            <h3 class="stat-value" id="nextReviewDate">Jan 25, 2026</h3>
+                            <div class="stat-subtitle" id="nextReviewName">Review 4 - Final</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Left Column -->
+                <div class="dashboard-column">
+                    <!-- Team Info Card -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                                <h3>Team Information</h3>
+                            </div>
+                            <a href="registration.html" class="card-action">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="team-info-grid" id="teamInfoGrid">
+                                <div class="info-item">
+                                    <span class="info-label">Project Name</span>
+                                    <span class="info-value" id="projectNameDisplay">Smart Campus App</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Team Name</span>
+                                    <span class="info-value" id="teamNameDisplay">Team Alpha</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Team Lead</span>
+                                    <span class="info-value" id="teamLeadDisplay">John Doe</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Mentor</span>
+                                    <span class="info-value" id="mentorDisplay">Dr. Smith</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Timeline Card -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                                <h3>Reviews Timeline</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline" id="reviewsTimeline">
+                                <!-- Review 1 -->
+                                <div class="timeline-item completed" data-review="1">
+                                    <div class="timeline-marker">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <h4>Review 1 - Project Proposal</h4>
+                                            <span class="timeline-status completed">Completed</span>
+                                        </div>
+                                        <p class="timeline-date">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            January 10, 2026
+                                        </p>
+                                        <div class="timeline-feedback">
+                                            <p>The project proposal shows great potential. The problem statement is
+                                                clearly defined and the proposed solution is innovative.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Review 2 -->
+                                <div class="timeline-item completed" data-review="2">
+                                    <div class="timeline-marker">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <h4>Review 2 - Design Phase</h4>
+                                            <span class="timeline-status completed">Completed</span>
+                                        </div>
+                                        <p class="timeline-date">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            January 15, 2026
+                                        </p>
+                                        <div class="timeline-feedback">
+                                            <p>Excellent work on the system design. The architecture is well-structured
+                                                and follows best practices.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Review 3 -->
+                                <div class="timeline-item completed" data-review="3">
+                                    <div class="timeline-marker">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <h4>Review 3 - Implementation</h4>
+                                            <span class="timeline-status completed">Completed</span>
+                                        </div>
+                                        <p class="timeline-date">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            January 20, 2026
+                                        </p>
+                                        <div class="timeline-feedback">
+                                            <p>Good progress on implementation. The code quality is commendable with
+                                                proper documentation.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Review 4 -->
+                                <div class="timeline-item upcoming" data-review="4">
+                                    <div class="timeline-marker">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <h4>Review 4 - Final Review</h4>
+                                            <span class="timeline-status upcoming">Upcoming</span>
+                                        </div>
+                                        <p class="timeline-date">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            January 25, 2026
+                                        </p>
+                                        <div class="timeline-feedback">
+                                            <p class="pending-text">Awaiting review...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="dashboard-column">
+                    <!-- PPT Upload Card -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <h3>Upload Presentation</h3>
+                            </div>
+                            <span class="current-review-badge" id="currentReviewBadge">Review 4</span>
+                        </div>
+                        <div class="card-body">
+                            <!-- Upload Zone -->
+                            <div class="upload-zone" id="uploadZone">
+                                <input type="file" id="pptFile" class="file-input" accept=".ppt,.pptx"
+                                    onchange="handleFileSelect(event)">
+                                <label for="pptFile" class="upload-label">
+                                    <div class="upload-icon">
+                                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="upload-text">
+                                        <span class="upload-title">Drag & drop your PPT here</span>
+                                        <span class="upload-subtitle">or click to browse</span>
+                                    </div>
+                                    <span class="upload-hint">PPT or PPTX (Max 100MB)</span>
+                                </label>
+                            </div>
+
+                            <!-- File Preview -->
+                            <div class="file-preview" id="filePreview" style="display: none;">
+                                <div class="file-info">
+                                    <div class="file-icon">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="file-details">
+                                        <span class="file-name" id="fileName">presentation.pptx</span>
+                                        <span class="file-size" id="fileSize">2.5 MB</span>
+                                    </div>
+                                </div>
+                                <div class="file-actions">
+                                    <button class="btn btn-sm btn-primary" onclick="uploadFile()">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="17 8 12 3 7 8"></polyline>
+                                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                                        </svg>
+                                        Upload
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary" onclick="clearFile()">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload History Card -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="1 4 1 10 7 10"></polyline>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                                </svg>
+                                <h3>Upload History</h3>
+                            </div>
+                            <span class="history-count" id="historyCount">0 files</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="upload-history" id="uploadHistory">
+                                <div class="empty-state">
+                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.5">
+                                        <path
+                                            d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                                        </path>
+                                    </svg>
+                                    <p>No uploads yet</p>
+                                    <span>Your uploaded files will appear here</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Spark Fund. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <div class="toast-icon" id="toastIcon"></div>
+            <span id="toastMessage"></span>
+        </div>
+        <button class="toast-close" onclick="hideToast()">×</button>
+    </div>
+
+    <script src="scripts_user.js"></script>
+</body>
+
+</html>

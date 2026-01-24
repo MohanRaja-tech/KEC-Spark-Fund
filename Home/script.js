@@ -115,10 +115,10 @@ guidelineItems.forEach(item => {
     const header = item.querySelector('.guideline-header');
     header.addEventListener('click', () => {
         const isActive = item.classList.contains('active');
-        
+
         // Close all items
         guidelineItems.forEach(i => i.classList.remove('active'));
-        
+
         // Open clicked item if it wasn't active
         if (!isActive) {
             item.classList.add('active');
@@ -135,7 +135,7 @@ if (guidelineItems.length > 0) {
 // SMOOTH SCROLL FOR NAVIGATION LINKS
 // ============================================
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
+    anchor.addEventListener('click', function (e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
         if (target) {
@@ -172,14 +172,14 @@ const contactForm = document.getElementById('contactForm');
 if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        
+
         // Get form data
         const formData = new FormData(contactForm);
         const data = Object.fromEntries(formData);
-        
+
         // Here you would typically send the data to a server
         console.log('Form submitted:', data);
-        
+
         // Show success message
         showNotification('Thank you for your message! We will get back to you soon.', 'success');
         contactForm.reset();
@@ -195,7 +195,7 @@ function showNotification(message, type = 'info') {
     if (existingNotification) {
         existingNotification.remove();
     }
-    
+
     // Create notification element
     const notification = document.createElement('div');
     notification.className = `notification notification-${type}`;
@@ -206,7 +206,7 @@ function showNotification(message, type = 'info') {
         </div>
         <button class="notification-close"><i class="fas fa-times"></i></button>
     `;
-    
+
     // Add styles
     notification.style.cssText = `
         position: fixed;
@@ -224,7 +224,7 @@ function showNotification(message, type = 'info') {
         animation: slideInRight 0.5s ease-out;
         max-width: 400px;
     `;
-    
+
     // Add animation keyframes if not exists
     if (!document.querySelector('#notification-styles')) {
         const style = document.createElement('style');
@@ -278,15 +278,15 @@ function showNotification(message, type = 'info') {
         `;
         document.head.appendChild(style);
     }
-    
+
     document.body.appendChild(notification);
-    
+
     // Close button functionality
     notification.querySelector('.notification-close').addEventListener('click', () => {
         notification.style.animation = 'slideOutRight 0.5s ease-out forwards';
         setTimeout(() => notification.remove(), 500);
     });
-    
+
     // Auto remove after 5 seconds
     setTimeout(() => {
         if (notification.parentNode) {
@@ -317,7 +317,7 @@ if (newsletterForm) {
     newsletterForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const email = newsletterForm.querySelector('input').value;
-        
+
         if (email) {
             console.log('Newsletter subscription:', email);
             showNotification('Thank you for subscribing to our newsletter!', 'success');
@@ -332,7 +332,7 @@ if (newsletterForm) {
 function typeWriter(element, text, speed = 50) {
     let i = 0;
     element.innerHTML = '';
-    
+
     function type() {
         if (i < text.length) {
             element.innerHTML += text.charAt(i);
@@ -349,7 +349,7 @@ function typeWriter(element, text, speed = 50) {
 window.addEventListener('scroll', () => {
     const scrolled = window.pageYOffset;
     const floatingElements = document.querySelectorAll('.floating-element');
-    
+
     floatingElements.forEach((el, index) => {
         const speed = (index + 1) * 0.5;
         el.style.transform = `translateY(${scrolled * speed * 0.1}px)`;
@@ -364,16 +364,16 @@ const navLinks = document.querySelectorAll('.nav-menu a');
 
 window.addEventListener('scroll', () => {
     let current = '';
-    
+
     sections.forEach(section => {
         const sectionTop = section.offsetTop;
         const sectionHeight = section.clientHeight;
-        
+
         if (window.pageYOffset >= sectionTop - 200) {
             current = section.getAttribute('id');
         }
     });
-    
+
     navLinks.forEach(link => {
         link.classList.remove('active');
         if (link.getAttribute('href') === `#${current}`) {
@@ -398,7 +398,7 @@ if ('IntersectionObserver' in window) {
             }
         });
     });
-    
+
     document.querySelectorAll('img[data-src]').forEach(img => {
         imageObserver.observe(img);
     });
@@ -410,3 +410,40 @@ if ('IntersectionObserver' in window) {
 console.log('%c🚀 Spark Fund', 'font-size: 30px; font-weight: bold; color: #F4B400;');
 console.log('%cFuel Your Idea. Build The Future.', 'font-size: 16px; color: #2FA7B8;');
 console.log('%c© 2024 Kongu Engineering College', 'font-size: 12px; color: #6c757d;');
+
+// ============================================
+// APPLICATION MODAL
+// ============================================
+const openModalBtn = document.getElementById('openApplicationModal');
+const applicationModal = document.getElementById('applicationModal');
+const closeModalBtn = document.getElementById('closeModal');
+const modalOverlay = document.getElementById('modalOverlay');
+
+if (openModalBtn && applicationModal) {
+    // Open modal
+    openModalBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        applicationModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+
+    // Close modal - close button
+    closeModalBtn.addEventListener('click', () => {
+        applicationModal.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+
+    // Close modal - overlay click
+    modalOverlay.addEventListener('click', () => {
+        applicationModal.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+
+    // Close modal - Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && applicationModal.classList.contains('active')) {
+            applicationModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+}
