@@ -165,7 +165,7 @@ let teams = [
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('adminName').textContent = currentAdmin;
     document.getElementById('adminInitials').textContent = getInitials(currentAdmin);
-   
+
     const today = new Date().toISOString().split('T')[0];
     const reviewDateInput = document.getElementById('reviewDate');
     if (reviewDateInput) {
@@ -190,10 +190,10 @@ function updateStatistics() {
 
     document.getElementById('totalTeams').textContent = totalTeams;
     document.getElementById('submittedTeams').textContent = submittedTeams;
-   
+
     // Update authorized users count
     updateAuthorizedUserCount();
-   
+
     const submissionProgress = totalTeams > 0 ? (submittedTeams / totalTeams) * 100 : 0;
     document.getElementById('submissionProgress').style.width = `${submissionProgress}%`;
 }
@@ -204,22 +204,22 @@ function updateStatistics() {
 function renderReviewsList() {
     const container = document.getElementById('reviewsList');
     const noReviewsMessage = document.getElementById('noReviewsMessage');
-   
+
     if (reviews.length === 0) {
         container.style.display = 'none';
         noReviewsMessage.style.display = 'flex';
         return;
     }
-   
+
     container.style.display = 'grid';
     noReviewsMessage.style.display = 'none';
-   
+
     container.innerHTML = reviews.map(review => {
         const teamsReviewed = teams.filter(t =>
             t.reviewHistory.some(r => r.reviewId === review.id)
         ).length;
         const totalTeamsWithPPT = teams.filter(t => t.pptSubmission !== null).length;
-       
+
         return `
             <div class="review-item">
                 <div class="review-item-header">
@@ -258,17 +258,17 @@ function renderReviewsList() {
 function deleteReview(reviewId) {
     const review = reviews.find(r => r.id === reviewId);
     if (!review) return;
-   
+
     if (!confirm(`Are you sure you want to delete "${review.name}"? This will also remove all associated team reviews.`)) {
         return;
     }
-   
+
     reviews = reviews.filter(r => r.id !== reviewId);
-   
+
     teams.forEach(team => {
         team.reviewHistory = team.reviewHistory.filter(r => r.reviewId !== reviewId);
     });
-   
+
     updateStatistics();
     renderReviewsList();
     renderTeamsGrid();
@@ -281,7 +281,7 @@ function deleteReview(reviewId) {
 function openCreateReviewModal() {
     document.getElementById('createReviewModal').classList.add('active');
     document.body.style.overflow = 'hidden';
-   
+
     document.getElementById('createReviewForm').reset();
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('reviewDate').value = today;
@@ -294,21 +294,21 @@ function closeCreateReviewModal() {
 
 function handleCreateReview(event) {
     event.preventDefault();
-   
+
     const name = document.getElementById('reviewName').value.trim();
     const date = document.getElementById('reviewDate').value;
     const description = document.getElementById('reviewDescription').value.trim();
-   
+
     if (!name || !date) {
         showToast('Please fill in all required fields', 'error');
         return;
     }
-   
+
     if (reviews.some(r => r.name.toLowerCase() === name.toLowerCase())) {
         showToast('A review with this name already exists', 'error');
         return;
     }
-   
+
     const newReview = {
         id: reviews.length > 0 ? Math.max(...reviews.map(r => r.id)) + 1 : 1,
         name: name,
@@ -318,14 +318,14 @@ function handleCreateReview(event) {
         createdBy: currentAdmin,
         createdAt: getCurrentDateTime()
     };
-   
+
     reviews.push(newReview);
-   
+
     updateStatistics();
     renderReviewsList();
     renderTeamsGrid();
     closeCreateReviewModal();
-   
+
     showToast(`Review "${name}" created successfully!`, 'success');
 }
 
@@ -335,25 +335,25 @@ function handleCreateReview(event) {
 function renderTeamsGrid() {
     const container = document.getElementById('teamsGrid');
     const emptyState = document.getElementById('emptyTeamsState');
-   
+
     if (teams.length === 0) {
         container.style.display = 'none';
         emptyState.style.display = 'block';
         return;
     }
-   
+
     container.style.display = 'grid';
     emptyState.style.display = 'none';
-   
+
     const filter = document.getElementById('statusFilter').value;
     let filteredTeams = [...teams];
-   
+
     if (filter === 'submitted') {
         filteredTeams = teams.filter(t => t.pptSubmission !== null);
     } else if (filter === 'not-submitted') {
         filteredTeams = teams.filter(t => t.pptSubmission === null);
     }
-   
+
     const searchValue = document.getElementById('searchTeams').value.toLowerCase();
     if (searchValue) {
         filteredTeams = filteredTeams.filter(t =>
@@ -363,7 +363,7 @@ function renderTeamsGrid() {
             t.mentor.name.toLowerCase().includes(searchValue)
         );
     }
-   
+
     container.innerHTML = filteredTeams.map((team, index) => {
         // Find the original index in the teams array for numbering
         const teamNumber = teams.indexOf(team) + 1;
@@ -375,7 +375,7 @@ function createTeamCard(team, teamNumber) {
     const hasSubmission = team.pptSubmission !== null;
     const statusClass = hasSubmission ? 'submitted' : 'not-submitted';
     const statusText = hasSubmission ? 'PPT Submitted' : 'Not Submitted';
-   
+
     return `
         <div class="team-card" onclick="openTeamActionsModal(${team.id})" data-team-id="${team.id}">
             <div class="team-card-header">
@@ -462,33 +462,33 @@ function filterTeams() {
 function openTeamActionsModal(teamId) {
     const team = teams.find(t => t.id === teamId);
     if (!team) return;
-   
+
     currentActionTeamId = teamId;
-   
+
     // Get team number
     const teamNumber = teams.indexOf(team) + 1;
     const hasSubmission = team.pptSubmission !== null;
-   
+
     document.getElementById('teamActionsAvatar').innerHTML = `<span>Team ${teamNumber}</span>`;
     document.getElementById('teamActionsName').textContent = team.teamName;
     document.getElementById('teamActionsProject').textContent = team.projectName;
-   
+
     document.getElementById('teamActionsLead').textContent = team.leader.name;
     document.getElementById('teamActionsMentor').textContent = team.mentor.name;
     document.getElementById('teamActionsStatus').textContent = hasSubmission ? 'Submitted' : 'Not Submitted';
-   
+
     const statusIcon = document.getElementById('teamActionsStatusIcon');
     if (hasSubmission) {
         statusIcon.classList.add('submitted');
     } else {
         statusIcon.classList.remove('submitted');
     }
-   
+
     const pptBtn = document.getElementById('viewPPTBtn');
     pptBtn.disabled = !hasSubmission;
-   
+
     populateReviewButtons(team);
-   
+
     document.getElementById('teamActionsModal').classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -502,7 +502,7 @@ function closeTeamActionsModal() {
 function populateReviewButtons(team) {
     const container = document.getElementById('teamActionsReviews');
     const hasSubmission = team.pptSubmission !== null;
-   
+
     if (reviews.length === 0) {
         container.innerHTML = `
             <div class="no-reviews-text">
@@ -514,14 +514,14 @@ function populateReviewButtons(team) {
         `;
         return;
     }
-   
+
     container.innerHTML = reviews.map(review => {
         const teamReviews = team.reviewHistory.filter(r => r.reviewId === review.id);
         const myReview = teamReviews.find(r => r.reviewedBy === currentAdmin);
         const isCompleted = myReview !== undefined;
         const totalReviewers = teamReviews.length;
         const buttonClass = isCompleted ? 'completed' : '';
-       
+
         return `
             <button class="btn-review-num ${buttonClass}"
                     onclick="openReviewForTeam(${team.id}, ${review.id})"
@@ -561,7 +561,7 @@ function viewTeamDetails(teamId) {
     document.getElementById('modalTeamName').textContent = team.teamName;
     document.getElementById('modalProjectName').textContent = team.projectName;
     document.getElementById('modalRegDate').textContent = formatDate(team.registrationDate);
-   
+
     document.getElementById('modalLeaderName').textContent = team.leader.name;
     document.getElementById('leaderInitials').textContent = getInitials(team.leader.name);
     document.getElementById('modalLeaderRoll').textContent = team.leader.rollNumber;
@@ -575,7 +575,7 @@ function viewTeamDetails(teamId) {
 
     const membersContainer = document.getElementById('modalMembers');
     membersContainer.innerHTML = '';
-   
+
     if (team.members.length === 0) {
         membersContainer.innerHTML = '<div class="empty-state">No additional team members</div>';
     } else {
@@ -608,14 +608,14 @@ function viewPPT(teamId) {
         showToast('No PPT submission found for this team', 'error');
         return;
     }
-   
+
     currentReviewTeamId = teamId;
     closeTeamActionsModal();
-   
+
     document.getElementById('pptModalTitle').textContent = `${team.teamName} - PPT`;
     document.getElementById('pptFileName').textContent = team.pptSubmission.fileName;
     document.getElementById('pptMeta').textContent = `Submitted: ${formatDateTime(team.pptSubmission.submittedAt)} • Size: ${team.pptSubmission.fileSize}`;
-   
+
     document.getElementById('viewPPTModal').classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -628,7 +628,7 @@ function closeViewPPTModal() {
 function downloadPPT() {
     const team = teams.find(t => t.id === currentReviewTeamId);
     if (!team || !team.pptSubmission) return;
-   
+
     showToast(`Downloading ${team.pptSubmission.fileName}...`, 'info');
 }
 
@@ -637,20 +637,20 @@ function downloadPPT() {
 // ===========================
 function openReviewForTeam(teamId, reviewId) {
     console.log('Opening review for team:', teamId, 'review:', reviewId);
-   
+
     currentReviewTeamId = teamId;
     currentReviewId = reviewId;
     allReviewsHistoryExpanded = false;
     isEditingReview = false;
-   
+
     const team = teams.find(t => t.id === teamId);
     const review = reviews.find(r => r.id === reviewId);
-   
+
     if (!team || !review) {
         showToast('Team or Review not found', 'error');
         return;
     }
-   
+
     if (!team.pptSubmission) {
         showToast('This team has not submitted their PPT yet', 'warning');
         return;
@@ -662,19 +662,19 @@ function openReviewForTeam(teamId, reviewId) {
     // Populate header
     document.getElementById('reviewModalTeamName').textContent = team.teamName;
     document.getElementById('reviewNameBadge').textContent = review.name;
-   
+
     // Populate team summary
     document.getElementById('reviewProjectName').textContent = team.projectName;
     document.getElementById('reviewTeamLead').textContent = team.leader.name;
     document.getElementById('reviewMentor').textContent = team.mentor.name;
-   
+
     // Populate PPT details
     document.getElementById('reviewPPTName').textContent = team.pptSubmission.fileName;
     document.getElementById('reviewSubmitTime').textContent = formatDateTime(team.pptSubmission.submittedAt);
 
     // Check if current user has already submitted a review
     const myReview = team.reviewHistory.find(r => r.reviewId === reviewId && r.reviewedBy === currentAdmin);
-   
+
     if (myReview) {
         // Show submitted review, hide form
         showSubmittedReview(myReview);
@@ -688,10 +688,10 @@ function openReviewForTeam(teamId, reviewId) {
 
     // Render previous reviews from other faculty
     renderPreviousReviews(team, reviewId);
-   
+
     // Render all reviews history
     renderAllReviewsHistory(team);
-   
+
     // Reset toggle button
     resetHistoryToggle();
 
@@ -706,7 +706,7 @@ function closeReviewModal() {
     currentReviewTeamId = null;
     currentReviewId = null;
     isEditingReview = false;
-   
+
     clearReviewForm();
 }
 
@@ -716,9 +716,9 @@ function closeReviewModal() {
 function showSubmittedReview(review) {
     const section = document.getElementById('yourSubmittedReviewSection');
     const card = document.getElementById('yourSubmittedReviewCard');
-   
+
     const statusClass = getStatusClass(review.status);
-   
+
     card.innerHTML = `
         <div class="submitted-review-header">
             <div class="submitted-review-info">
@@ -800,7 +800,7 @@ function showSubmittedReview(review) {
             ` : ''}
         </div>
     `;
-   
+
     section.style.display = 'block';
 }
 
@@ -811,7 +811,7 @@ function hideSubmittedReview() {
 function showReviewForm() {
     const section = document.getElementById('reviewFormSection');
     section.style.display = 'block';
-   
+
     if (isEditingReview) {
         document.getElementById('reviewFormTitle').textContent = 'Edit Your Review';
         document.getElementById('submitBtnText').textContent = 'Update Review';
@@ -827,9 +827,7 @@ function hideReviewForm() {
 
 function clearReviewForm() {
     document.getElementById('reviewFeedback').value = '';
-    document.getElementById('reviewStatus').value = '';
-    document.getElementById('reviewMarks').value = '';
-    document.getElementById('reviewRecommendations').value = '';
+    // Removed: status, marks, recommendations clear
 }
 
 function resetHistoryToggle() {
@@ -855,22 +853,21 @@ function resetHistoryToggle() {
 function editMyReview() {
     const team = teams.find(t => t.id === currentReviewTeamId);
     if (!team) return;
-   
+
     const myReview = team.reviewHistory.find(r => r.reviewId === currentReviewId && r.reviewedBy === currentAdmin);
     if (!myReview) return;
-   
+
     isEditingReview = true;
-   
+
+    // Populate form with existing data
     // Populate form with existing data
     document.getElementById('reviewFeedback').value = myReview.feedback || '';
-    document.getElementById('reviewStatus').value = myReview.status || '';
-    document.getElementById('reviewMarks').value = myReview.marks || '';
-    document.getElementById('reviewRecommendations').value = myReview.recommendations || '';
-   
+    // Removed: status, marks, recommendations population
+
     // Hide submitted review, show form
     hideSubmittedReview();
     showReviewForm();
-   
+
     // Scroll to form
     document.getElementById('reviewFormSection').scrollIntoView({ behavior: 'smooth' });
 }
@@ -879,26 +876,26 @@ function deleteMyReview() {
     if (!confirm('Are you sure you want to delete your review? This action cannot be undone.')) {
         return;
     }
-   
+
     const team = teams.find(t => t.id === currentReviewTeamId);
     if (!team) return;
-   
+
     // Remove the review
     team.reviewHistory = team.reviewHistory.filter(
         r => !(r.reviewId === currentReviewId && r.reviewedBy === currentAdmin)
     );
-   
+
     // Update UI
     hideSubmittedReview();
     showReviewForm();
     clearReviewForm();
-   
+
     // Re-render other sections
     renderPreviousReviews(team, currentReviewId);
     renderAllReviewsHistory(team);
     renderReviewsList();
     renderTeamsGrid();
-   
+
     showToast('Your review has been deleted', 'success');
 }
 
@@ -907,7 +904,7 @@ function cancelReviewForm() {
         // Go back to showing submitted review
         const team = teams.find(t => t.id === currentReviewTeamId);
         const myReview = team?.reviewHistory.find(r => r.reviewId === currentReviewId && r.reviewedBy === currentAdmin);
-       
+
         if (myReview) {
             showSubmittedReview(myReview);
             hideReviewForm();
@@ -925,23 +922,23 @@ function renderPreviousReviews(team, reviewId) {
     const section = document.getElementById('previousReviewsSection');
     const container = document.getElementById('previousReviewsContainer');
     const countBadge = document.getElementById('reviewCountBadge');
-   
+
     // Get all reviews for this specific review ID from OTHER faculty
     const otherFacultyReviews = team.reviewHistory.filter(
         r => r.reviewId === reviewId && r.reviewedBy !== currentAdmin
     );
-   
+
     if (otherFacultyReviews.length === 0) {
         section.style.display = 'none';
         return;
     }
-   
+
     section.style.display = 'block';
     countBadge.textContent = `${otherFacultyReviews.length} review${otherFacultyReviews.length > 1 ? 's' : ''}`;
-   
+
     container.innerHTML = otherFacultyReviews.map(review => {
         const statusClass = getStatusClass(review.status);
-       
+
         return `
             <div class="previous-review-card">
                 <div class="previous-review-header">
@@ -994,14 +991,14 @@ function renderPreviousReviews(team, reviewId) {
 function renderAllReviewsHistory(team) {
     const section = document.getElementById('allReviewsHistorySection');
     const container = document.getElementById('allReviewsHistoryContainer');
-   
+
     if (team.reviewHistory.length === 0) {
         section.style.display = 'none';
         return;
     }
-   
+
     section.style.display = 'block';
-   
+
     // Group reviews by review ID
     const groupedReviews = {};
     team.reviewHistory.forEach(review => {
@@ -1010,13 +1007,13 @@ function renderAllReviewsHistory(team) {
         }
         groupedReviews[review.reviewId].push(review);
     });
-   
+
     let html = '';
-   
+
     Object.keys(groupedReviews).forEach(reviewId => {
         const reviewInfo = reviews.find(r => r.id === parseInt(reviewId));
         const reviewsInGroup = groupedReviews[reviewId];
-       
+
         if (reviewInfo) {
             html += `
                 <div class="review-history-group">
@@ -1042,16 +1039,16 @@ function renderAllReviewsHistory(team) {
             `;
         }
     });
-   
+
     container.innerHTML = html || '<p class="no-previous-reviews">No review history available.</p>';
 }
 
 function toggleAllReviewsHistory() {
     const container = document.getElementById('allReviewsHistoryContainer');
     const btn = document.getElementById('toggleHistoryBtn');
-   
+
     allReviewsHistoryExpanded = !allReviewsHistoryExpanded;
-   
+
     if (allReviewsHistoryExpanded) {
         container.style.display = 'block';
         btn.classList.add('active');
@@ -1083,64 +1080,93 @@ function openPPTFromReview() {
 // ===========================
 // Submit Review
 // ===========================
+// ===========================
+// Submit Review
+// ===========================
 function submitReview() {
     const team = teams.find(t => t.id === currentReviewTeamId);
     const review = reviews.find(r => r.id === currentReviewId);
-   
+
     if (!team || !review) {
         showToast('Error: Team or Review not found', 'error');
         return;
     }
-   
+
     const feedback = document.getElementById('reviewFeedback').value.trim();
-    const status = document.getElementById('reviewStatus').value;
-    const marks = document.getElementById('reviewMarks').value;
-    const recommendations = document.getElementById('reviewRecommendations').value.trim();
-   
-    if (!feedback || !status) {
-        showToast('Please fill in feedback and status', 'error');
+    // Removed: status, marks, recommendations
+
+    if (!feedback) {
+        showToast('Please enter your feedback', 'error');
         return;
     }
-   
-    if (marks && (parseInt(marks) < 0 || parseInt(marks) > 100)) {
-        showToast('Marks should be between 0 and 100', 'error');
-        return;
-    }
-   
+
     // Find existing review by current user
     const existingIndex = team.reviewHistory.findIndex(
         r => r.reviewId === currentReviewId && r.reviewedBy === currentAdmin
     );
-   
+
     const reviewData = {
         reviewId: currentReviewId,
         reviewName: review.name,
         feedback: feedback,
-        status: status,
-        marks: marks ? parseInt(marks) : null,
-        recommendations: recommendations,
+        status: 'Submitted', // Default status since user input is removed
+        marks: null,
+        recommendations: null, // Removed recommendations
         reviewedBy: currentAdmin,
         reviewedAt: getCurrentDateTime()
     };
-   
+
     if (existingIndex >= 0) {
         team.reviewHistory[existingIndex] = reviewData;
         showToast('Your review has been updated!', 'success');
     } else {
         team.reviewHistory.push(reviewData);
-        showToast('Review submitted successfully!', 'success');
+        showToast('Review added successfully!', 'success');
     }
-   
+
     // Update UI - show submitted review, hide form
     showSubmittedReview(reviewData);
     hideReviewForm();
     isEditingReview = false;
-   
+
     // Re-render other sections
     renderPreviousReviews(team, currentReviewId);
     renderAllReviewsHistory(team);
     renderReviewsList();
     renderTeamsGrid();
+}
+
+// ===========================
+// Consolidated Report
+// ===========================
+function saveConsolidatedReport() {
+    const team = teams.find(t => t.id === currentReviewTeamId);
+    if (!team) return;
+
+    const feedback = document.getElementById('consolidatedFeedback').value.trim();
+    const publish = document.getElementById('publishToTeam').checked;
+
+    if (!feedback) {
+        showToast('Please enter content for the consolidated report', 'error');
+        return;
+    }
+
+    // Save report to team object (mimicking backend)
+    team.consolidatedReport = {
+        reviewId: currentReviewId,
+        content: feedback,
+        isPublished: publish,
+        updatedAt: getCurrentDateTime(),
+        updatedBy: currentAdmin
+    };
+
+    showToast('Consolidated report saved successfully!', 'success');
+
+    // Update UI elements if needed (e.g. show "Published" badge)
+    if (publish) {
+        const badge = document.getElementById('publishedBadge');
+        if (badge) badge.style.display = 'inline-block';
+    }
 }
 
 // ===========================
@@ -1185,7 +1211,7 @@ function formatDate(dateStr) {
 
 function formatDateTime(dateTimeStr) {
     if (!dateTimeStr) return '-';
-   
+
     let date;
     if (dateTimeStr.includes(' ')) {
         const [datePart, timePart] = dateTimeStr.split(' ');
@@ -1193,7 +1219,7 @@ function formatDateTime(dateTimeStr) {
     } else {
         date = new Date(dateTimeStr);
     }
-   
+
     return date.toLocaleDateString('en-IN', {
         year: 'numeric',
         month: 'short',
@@ -1220,12 +1246,12 @@ function showToast(message, type = 'info') {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toastMessage');
     const toastIcon = document.getElementById('toastIcon');
-   
+
     toastMessage.textContent = message;
     toastIcon.className = `toast-icon ${type}`;
-   
+
     let iconSVG = '';
-    switch(type) {
+    switch (type) {
         case 'success':
             iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -1253,10 +1279,10 @@ function showToast(message, type = 'info') {
                 <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>`;
     }
-   
+
     toastIcon.innerHTML = iconSVG;
     toast.classList.add('active');
-   
+
     setTimeout(() => {
         hideToast();
     }, 3000);
@@ -1344,7 +1370,7 @@ function saveAuthorizedUsers() {
 function updateAuthorizedUserCount() {
     const countElement = document.getElementById('authorizedUserCount');
     const listCountBadge = document.getElementById('emailListCount');
-   
+
     if (countElement) {
         countElement.textContent = authorizedUsers.length;
     }
@@ -1358,7 +1384,7 @@ function openAuthorizedUsersModal() {
     document.getElementById('authorizedUsersModal').classList.add('active');
     document.body.style.overflow = 'hidden';
     renderAuthorizedUsersList();
-   
+
     // Reset form and set default password
     document.getElementById('addEmailForm').reset();
     document.getElementById('newUserPassword').value = DEFAULT_PASSWORD;
@@ -1376,7 +1402,7 @@ function togglePasswordVisibility(inputId, button) {
     const input = document.getElementById(inputId);
     const eyeOpen = button.querySelector('.eye-open');
     const eyeClosed = button.querySelector('.eye-closed');
-   
+
     if (input.type === 'password') {
         input.type = 'text';
         eyeOpen.style.display = 'none';
@@ -1393,7 +1419,7 @@ function resetToDefaultPassword(inputId) {
     const input = document.getElementById(inputId);
     input.value = DEFAULT_PASSWORD;
     input.type = 'password';
-   
+
     // Reset the toggle button icons
     const wrapper = input.closest('.password-input-wrapper');
     if (wrapper) {
@@ -1402,7 +1428,7 @@ function resetToDefaultPassword(inputId) {
         if (eyeOpen) eyeOpen.style.display = 'block';
         if (eyeClosed) eyeClosed.style.display = 'none';
     }
-   
+
     showToast('Password reset to default', 'success');
 }
 
@@ -1421,23 +1447,23 @@ function renderAuthorizedUsersList(filteredUsers = null) {
     const container = document.getElementById('authorizedEmailsList');
     const emptyState = document.getElementById('emptyEmailsState');
     const users = filteredUsers || authorizedUsers;
-   
+
     if (users.length === 0) {
         container.style.display = 'none';
         emptyState.style.display = 'flex';
         return;
     }
-   
+
     container.style.display = 'block';
     emptyState.style.display = 'none';
-   
+
     // Sort by date (newest first)
     const sortedUsers = [...users].sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
-   
+
     container.innerHTML = sortedUsers.map((user, index) => {
         const isCurrentUser = user.name === currentAdmin;
         const userNumber = authorizedUsers.indexOf(user) + 1;
-       
+
         return `
             <div class="email-item ${isCurrentUser ? 'current-user' : ''}" data-id="${user.id}">
                 <div class="email-item-left">
@@ -1487,7 +1513,7 @@ function renderAuthorizedUsersList(filteredUsers = null) {
             </div>
         `;
     }).join('');
-   
+
     updateAuthorizedUserCount();
 }
 
@@ -1496,7 +1522,7 @@ function toggleUserPasswordView(userId, password, button) {
     const pwdElement = document.getElementById(`pwd-${userId}`);
     const eyeOpen = button.querySelector('.eye-open');
     const eyeClosed = button.querySelector('.eye-closed');
-   
+
     if (pwdElement.textContent === '••••••••') {
         pwdElement.textContent = password;
         eyeOpen.style.display = 'none';
@@ -1511,30 +1537,30 @@ function toggleUserPasswordView(userId, password, button) {
 // Add new authorized user
 function addAuthorizedEmail(event) {
     event.preventDefault();
-   
+
     const name = document.getElementById('newUserName').value.trim();
     const email = document.getElementById('newUserEmail').value.trim().toLowerCase();
     const password = document.getElementById('newUserPassword').value || DEFAULT_PASSWORD;
-   
+
     // Validate required fields
     if (!name || !email) {
         showToast('Please fill in all required fields', 'error');
         return;
     }
-   
+
     // Check for duplicate email
     if (authorizedUsers.some(user => user.email.toLowerCase() === email)) {
         showToast('This email is already in the authorized list', 'error');
         return;
     }
-   
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         showToast('Please enter a valid email address', 'error');
         return;
     }
-   
+
     // Add new user
     const newUser = {
         id: generateUniqueId(),
@@ -1544,27 +1570,27 @@ function addAuthorizedEmail(event) {
         addedDate: new Date().toISOString(),
         addedBy: currentAdmin
     };
-   
+
     authorizedUsers.push(newUser);
     saveAuthorizedUsers();
     renderAuthorizedUsersList();
-   
+
     // Clear form and reset password to default
     document.getElementById('addEmailForm').reset();
     document.getElementById('newUserPassword').value = DEFAULT_PASSWORD;
-   
+
     showToast(`${name} has been added to authorized users`, 'success');
 }
 
 // Search authorized emails
 function searchAuthorizedEmails() {
     const searchTerm = document.getElementById('searchEmails').value.toLowerCase();
-   
+
     let filtered = authorizedUsers.filter(user => {
         return user.name.toLowerCase().includes(searchTerm) ||
-               user.email.toLowerCase().includes(searchTerm);
+            user.email.toLowerCase().includes(searchTerm);
     });
-   
+
     renderAuthorizedUsersList(filtered);
 }
 
@@ -1572,16 +1598,16 @@ function searchAuthorizedEmails() {
 function openEditUserModal(userId) {
     const user = authorizedUsers.find(u => u.id === userId);
     if (!user) return;
-   
+
     userToEdit = user;
-   
+
     // Populate form
     document.getElementById('editUserId').value = user.id;
     document.getElementById('editUserName').value = user.name;
     document.getElementById('editUserEmail').value = user.email;
     document.getElementById('editUserPassword').value = '';
     document.getElementById('editUserPassword').placeholder = 'Leave empty to keep current';
-   
+
     document.getElementById('editUserModal').classList.add('active');
 }
 
@@ -1595,23 +1621,23 @@ function closeEditUserModal() {
 // Save Edited User
 function saveEditedUser(event) {
     event.preventDefault();
-   
+
     const userId = document.getElementById('editUserId').value;
     const name = document.getElementById('editUserName').value.trim();
     const email = document.getElementById('editUserEmail').value.trim().toLowerCase();
     const password = document.getElementById('editUserPassword').value;
-   
+
     if (!name || !email) {
         showToast('Please fill in all required fields', 'error');
         return;
     }
-   
+
     // Check for duplicate email (excluding current user)
     if (authorizedUsers.some(user => user.email.toLowerCase() === email && user.id !== userId)) {
         showToast('This email is already in use by another user', 'error');
         return;
     }
-   
+
     // Find and update user
     const userIndex = authorizedUsers.findIndex(u => u.id === userId);
     if (userIndex >= 0) {
@@ -1621,7 +1647,7 @@ function saveEditedUser(event) {
             email: email,
             password: password || authorizedUsers[userIndex].password // Keep old password if empty
         };
-       
+
         saveAuthorizedUsers();
         renderAuthorizedUsersList();
         closeEditUserModal();
@@ -1633,15 +1659,15 @@ function saveEditedUser(event) {
 function promptDeleteUser(userId) {
     const user = authorizedUsers.find(u => u.id === userId);
     if (!user) return;
-   
+
     // Prevent deleting yourself
     if (user.name === currentAdmin) {
         showToast('You cannot remove yourself from the system', 'error');
         return;
     }
-   
+
     userToDelete = user;
-   
+
     // Populate delete confirmation modal
     document.getElementById('userToDeleteInfo').innerHTML = `
         <div class="delete-user-preview">
@@ -1654,7 +1680,7 @@ function promptDeleteUser(userId) {
             </div>
         </div>
     `;
-   
+
     document.getElementById('deleteUserConfirmModal').classList.add('active');
 }
 
@@ -1667,15 +1693,15 @@ function closeDeleteConfirmModal() {
 // Confirm delete user
 function confirmDeleteUser() {
     if (!userToDelete) return;
-   
+
     const userName = userToDelete.name;
-   
+
     authorizedUsers = authorizedUsers.filter(u => u.id !== userToDelete.id);
     saveAuthorizedUsers();
     renderAuthorizedUsersList();
-   
+
     showToast(`${userName} has been removed from authorized users`, 'success');
-   
+
     closeDeleteConfirmModal();
 }
 
