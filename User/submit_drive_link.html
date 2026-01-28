@@ -1,0 +1,207 @@
+<!-- Example HTML form for submitting Google Drive link -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Drive Link - Spark Fund</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .info h3 {
+            margin-top: 0;
+        }
+        .info ul {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Submit Google Drive Link</h2>
+        
+        <div class="info">
+            <h3>ℹ️ Important Instructions:</h3>
+            <ul>
+                <li>Upload your PPT to Google Drive or create a Google Slides presentation</li>
+                <li>Set sharing permissions to <strong>"Anyone with the link can view"</strong></li>
+                <li>Copy the shareable link and paste it below</li>
+                <li>The system will automatically access the latest version</li>
+            </ul>
+        </div>
+        
+        <form id="driveForm">
+            <div class="form-group">
+                <label for="driveLink">Google Drive Link *</label>
+                <input 
+                    type="url" 
+                    id="driveLink" 
+                    name="driveLink" 
+                    placeholder="https://drive.google.com/file/d/..." 
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="teamId">Team ID *</label>
+                <input 
+                    type="text" 
+                    id="teamId" 
+                    name="teamId" 
+                    placeholder="Enter your team ID" 
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="reviewPhase">Review Phase *</label>
+                <select id="reviewPhase" name="reviewPhase" required>
+                    <option value="Review 1">Review 1</option>
+                    <option value="Review 2">Review 2</option>
+                    <option value="Review 3">Review 3</option>
+                    <option value="Final Review">Final Review</option>
+                </select>
+            </div>
+            
+            <button type="submit">Submit Drive Link</button>
+        </form>
+        
+        <div id="message" class="message"></div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        
+        document.getElementById('driveForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const driveLink = document.getElementById('driveLink').value.trim();
+            const teamId = document.getElementById('teamId').value.trim();
+            const reviewPhase = document.getElementById('reviewPhase').value;
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.style.display = 'none';
+            
+            // Get JWT token from localStorage (assuming user is logged in)
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showMessage('error', 'You must be logged in to submit. Please log in first.');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/submissions/submit-drive-link`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        drive_link: driveLink,
+                        team_id: teamId,
+                        review_phase: reviewPhase
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('success', data.message || 'Google Drive link submitted successfully!');
+                    document.getElementById('driveForm').reset();
+                    
+                    // Display submission details
+                    if (data.submission) {
+                        console.log('Submission details:', data.submission);
+                        setTimeout(() => {
+                            showMessage('success', 
+                                `Submission successful!\n` +
+                                `Version: ${data.submission.version}\n` +
+                                `Preview: ${data.submission.preview_link}`
+                            );
+                        }, 1000);
+                    }
+                } else {
+                    showMessage('error', data.message || 'Failed to submit drive link');
+                }
+            } catch (error) {
+                showMessage('error', 'Network error: ' + error.message);
+                console.error('Error:', error);
+            }
+        });
+        
+        function showMessage(type, text) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            messageDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

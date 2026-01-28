@@ -7,7 +7,7 @@ A professional frontend admin dashboard for managing team registrations, reviewi
 - 🎨 **Professional Blue Color Palette**: Modern gradient blues for a corporate look
 - 📝 **Poppins Font Family**: Clean, professional typography
 - 📱 **Fully Responsive**: Works seamlessly on desktop, tablet, and mobile
-- ✨ **Smooth Animations**: Subtle transitions and hover effects
+- ✨ **Smooth Animations**: Subte transitions and hover effects
 - 🎯 **Intuitive UI**: Card-based layout with clear visual hierarchy
 
 ## Key Features

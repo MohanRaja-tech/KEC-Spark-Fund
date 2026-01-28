@@ -114,9 +114,9 @@
                         </div>
                         <div class="stat-content">
                             <p class="stat-label">Reviews Completed</p>
-                            <h3 class="stat-value"><span id="completedReviews">3</span>/4</h3>
+                            <h3 class="stat-value" id="reviewsStat">-/-</h3>
                             <div class="progress-bar-container">
-                                <div class="progress-bar" id="reviewProgress" style="width: 75%"></div>
+                                <div class="progress-bar" id="reviewProgress" style="width: 0%"></div>
                             </div>
                         </div>
                     </div>
@@ -137,8 +137,8 @@
                         </div>
                         <div class="stat-content">
                             <p class="stat-label">Next Review</p>
-                            <h3 class="stat-value" id="nextReviewDate">Jan 25, 2026</h3>
-                            <div class="stat-subtitle" id="nextReviewName">Review 4 - Final</div>
+                            <h3 class="stat-value" id="nextReviewDate">-</h3>
+                            <div class="stat-subtitle" id="nextReviewName">Loading...</div>
                         </div>
                     </div>
                 </div>
@@ -173,19 +173,19 @@
                             <div class="team-info-grid" id="teamInfoGrid">
                                 <div class="info-item">
                                     <span class="info-label">Project Name</span>
-                                    <span class="info-value" id="projectNameDisplay">Smart Campus App</span>
+                                    <span class="info-value" id="projectNameDisplay">-</span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Team Name</span>
-                                    <span class="info-value" id="teamNameDisplay">Team Alpha</span>
+                                    <span class="info-value" id="teamNameDisplay">-</span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Team Lead</span>
-                                    <span class="info-value" id="teamLeadDisplay">John Doe</span>
+                                    <span class="info-value" id="teamLeadDisplay">-</span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Mentor</span>
-                                    <span class="info-value" id="mentorDisplay">Dr. Smith</span>
+                                    <span class="info-value" id="mentorDisplay">-</span>
                                 </div>
                             </div>
                         </div>
@@ -204,125 +204,7 @@
                         </div>
                         <div class="card-body">
                             <div class="timeline" id="reviewsTimeline">
-                                <!-- Review 1 -->
-                                <div class="timeline-item completed" data-review="1">
-                                    <div class="timeline-marker">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="3">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-header">
-                                            <h4>Review 1 - Project Proposal</h4>
-                                            <span class="timeline-status completed">Completed</span>
-                                        </div>
-                                        <p class="timeline-date">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                                            </svg>
-                                            January 10, 2026
-                                        </p>
-                                        <div class="timeline-feedback">
-                                            <p>The project proposal shows great potential. The problem statement is
-                                                clearly defined and the proposed solution is innovative.</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Review 2 -->
-                                <div class="timeline-item completed" data-review="2">
-                                    <div class="timeline-marker">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="3">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-header">
-                                            <h4>Review 2 - Design Phase</h4>
-                                            <span class="timeline-status completed">Completed</span>
-                                        </div>
-                                        <p class="timeline-date">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                                            </svg>
-                                            January 15, 2026
-                                        </p>
-                                        <div class="timeline-feedback">
-                                            <p>Excellent work on the system design. The architecture is well-structured
-                                                and follows best practices.</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Review 3 -->
-                                <div class="timeline-item completed" data-review="3">
-                                    <div class="timeline-marker">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="3">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-header">
-                                            <h4>Review 3 - Implementation</h4>
-                                            <span class="timeline-status completed">Completed</span>
-                                        </div>
-                                        <p class="timeline-date">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                                            </svg>
-                                            January 20, 2026
-                                        </p>
-                                        <div class="timeline-feedback">
-                                            <p>Good progress on implementation. The code quality is commendable with
-                                                proper documentation.</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Review 4 -->
-                                <div class="timeline-item upcoming" data-review="4">
-                                    <div class="timeline-marker">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="10"></circle>
-                                            <polyline points="12 6 12 12 16 14"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-header">
-                                            <h4>Review 4 - Final Review</h4>
-                                            <span class="timeline-status upcoming">Upcoming</span>
-                                        </div>
-                                        <p class="timeline-date">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                                            </svg>
-                                            January 25, 2026
-                                        </p>
-                                        <div class="timeline-feedback">
-                                            <p class="pending-text">Awaiting review...</p>
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="text-center" style="padding: 20px; color: #888;">Loading reviews...</div>
                             </div>
                         </div>
                     </div>
@@ -336,70 +218,45 @@
                             <div class="card-title">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                    <polyline points="17 8 12 3 7 8"></polyline>
-                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                                 </svg>
-                                <h3>Upload Presentation</h3>
+                                <h3>Submit Google Drive Link</h3>
                             </div>
                             <span class="current-review-badge" id="currentReviewBadge">Review 4</span>
                         </div>
                         <div class="card-body">
-                            <!-- Upload Zone -->
-                            <div class="upload-zone" id="uploadZone">
-                                <input type="file" id="pptFile" class="file-input" accept=".ppt,.pptx"
-                                    onchange="handleFileSelect(event)">
-                                <label for="pptFile" class="upload-label">
-                                    <div class="upload-icon">
-                                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                            <polyline points="14 2 14 8 20 8"></polyline>
-                                            <line x1="12" y1="18" x2="12" y2="12"></line>
-                                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                            <!-- Google Drive Link Zone -->
+                            <div class="drive-link-zone" id="driveLinkZone">
+                                <div class="drive-link-input-wrapper">
+                                    <div class="drive-icon">
+                                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                                         </svg>
                                     </div>
-                                    <div class="upload-text">
-                                        <span class="upload-title">Drag & drop your PPT here</span>
-                                        <span class="upload-subtitle">or click to browse</span>
-                                    </div>
-                                    <span class="upload-hint">PPT or PPTX (Max 100MB)</span>
-                                </label>
-                            </div>
-
-                            <!-- File Preview -->
-                            <div class="file-preview" id="filePreview" style="display: none;">
-                                <div class="file-info">
-                                    <div class="file-icon">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                            <polyline points="14 2 14 8 20 8"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div class="file-details">
-                                        <span class="file-name" id="fileName">presentation.pptx</span>
-                                        <span class="file-size" id="fileSize">2.5 MB</span>
+                                    <input 
+                                        type="url" 
+                                        id="driveLink" 
+                                        class="drive-link-input" 
+                                        placeholder="Paste your Google Drive link here..."
+                                    >
+                                    <div class="drive-instructions">
+                                        <p><strong>📌 Instructions:</strong></p>
+                                        <ol>
+                                            <li>Upload your PPT to Google Drive or create Google Slides</li>
+                                            <li>Copy the shareable link</li>
+                                            <li>Paste the link above and click "Submit Drive Link"</li>
+                                        </ol>
                                     </div>
                                 </div>
-                                <div class="file-actions">
-                                    <button class="btn btn-sm btn-primary" onclick="uploadFile()">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                            <polyline points="17 8 12 3 7 8"></polyline>
-                                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                                        </svg>
-                                        Upload
-                                    </button>
-                                    <button class="btn btn-sm btn-secondary" onclick="clearFile()">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                                        </svg>
-                                    </button>
-                                </div>
+                                <button class="btn btn-primary btn-drive-submit" onclick="submitDriveLink()">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                    </svg>
+                                    Submit Drive Link
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -453,6 +310,7 @@
         <button class="toast-close" onclick="hideToast()">×</button>
     </div>
 
+    <script src="../js/api.js"></script>
     <script src="scripts_user.js"></script>
 </body>
 

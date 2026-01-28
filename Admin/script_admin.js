@@ -1,201 +1,185 @@
+/**
+ * Admin Dashboard Script
+ * Integrated with Flask Backend & MongoDB Atlas
+ */
+
 // ===========================
-// Global State & Configuration
+// Global State
 // ===========================
-const currentAdmin = "Dr. Sarah Johnson";
-const DEFAULT_PASSWORD = "kecSparkfund-26";
+let currentAdmin = null;
 let currentReviewTeamId = null;
 let currentReviewId = null;
 let currentActionTeamId = null;
 let allReviewsHistoryExpanded = false;
 let isEditingReview = false;
+let userToDelete = null;
+let userToEdit = null;
 
-// Reviews Data
+// Data stores
+let teams = [];
 let reviews = [];
-
-// Sample Teams Data
-let teams = [
-    {
-        id: 1,
-        teamName: "Tech Innovators",
-        projectName: "Smart Campus Management System",
-        leader: {
-            name: "Rahul Sharma",
-            rollNumber: "CS2101",
-            email: "rahul.sharma@university.edu",
-            phone: "+91 98765 43210"
-        },
-        mentor: {
-            name: "Dr. Anil Kumar",
-            email: "anil.kumar@university.edu",
-            phone: "+91 98765 00001"
-        },
-        members: [
-            { name: "Priya Patel", rollNumber: "CS2102", email: "priya.patel@university.edu" },
-            { name: "Amit Kumar", rollNumber: "CS2103", email: "amit.kumar@university.edu" },
-            { name: "Sneha Reddy", rollNumber: "CS2104", email: "sneha.reddy@university.edu" }
-        ],
-        registrationDate: "2026-01-10",
-        status: "submitted",
-        pptSubmission: {
-            fileName: "Tech_Innovators_Project.pptx",
-            submittedAt: "2026-01-20 14:30",
-            fileSize: "5.2 MB",
-            fileUrl: "#"
-        },
-        reviewHistory: []
-    },
-    {
-        id: 2,
-        teamName: "Code Warriors",
-        projectName: "AI-Based Attendance System",
-        leader: {
-            name: "Ananya Singh",
-            rollNumber: "CS2105",
-            email: "ananya.singh@university.edu",
-            phone: "+91 98765 43211"
-        },
-        mentor: {
-            name: "Dr. Priya Sharma",
-            email: "priya.sharma@university.edu",
-            phone: "+91 98765 00002"
-        },
-        members: [
-            { name: "Vikram Joshi", rollNumber: "CS2106", email: "vikram.joshi@university.edu" },
-            { name: "Meera Nair", rollNumber: "CS2107", email: "meera.nair@university.edu" }
-        ],
-        registrationDate: "2026-01-12",
-        status: "not-submitted",
-        pptSubmission: null,
-        reviewHistory: []
-    },
-    {
-        id: 3,
-        teamName: "AI Masters",
-        projectName: "Predictive Healthcare Analytics",
-        leader: {
-            name: "Karthik Iyer",
-            rollNumber: "CS2108",
-            email: "karthik.iyer@university.edu",
-            phone: "+91 98765 43212"
-        },
-        mentor: {
-            name: "Dr. Ramesh Gupta",
-            email: "ramesh.gupta@university.edu",
-            phone: "+91 98765 00003"
-        },
-        members: [
-            { name: "Divya Menon", rollNumber: "CS2109", email: "divya.menon@university.edu" },
-            { name: "Rohan Desai", rollNumber: "CS2110", email: "rohan.desai@university.edu" },
-            { name: "Shruti Agarwal", rollNumber: "CS2111", email: "shruti.agarwal@university.edu" }
-        ],
-        registrationDate: "2026-01-08",
-        status: "submitted",
-        pptSubmission: {
-            fileName: "AI_Masters_Presentation.pptx",
-            submittedAt: "2026-01-18 16:00",
-            fileSize: "8.7 MB",
-            fileUrl: "#"
-        },
-        reviewHistory: []
-    },
-    {
-        id: 4,
-        teamName: "Web Wizards",
-        projectName: "E-Learning Platform",
-        leader: {
-            name: "Pooja Krishnan",
-            rollNumber: "CS2112",
-            email: "pooja.krishnan@university.edu",
-            phone: "+91 98765 43213"
-        },
-        mentor: {
-            name: "Dr. Suresh Reddy",
-            email: "suresh.reddy@university.edu",
-            phone: "+91 98765 00004"
-        },
-        members: [
-            { name: "Arjun Pillai", rollNumber: "CS2113", email: "arjun.pillai@university.edu" },
-            { name: "Neha Gupta", rollNumber: "CS2114", email: "neha.gupta@university.edu" }
-        ],
-        registrationDate: "2026-01-15",
-        status: "submitted",
-        pptSubmission: {
-            fileName: "Web_Wizards_Demo.pptx",
-            submittedAt: "2026-01-22 11:00",
-            fileSize: "4.5 MB",
-            fileUrl: "#"
-        },
-        reviewHistory: []
-    },
-    {
-        id: 5,
-        teamName: "Data Dynamos",
-        projectName: "Real-time Traffic Analysis",
-        leader: {
-            name: "Sanjay Verma",
-            rollNumber: "CS2115",
-            email: "sanjay.verma@university.edu",
-            phone: "+91 98765 43214"
-        },
-        mentor: {
-            name: "Dr. Kavitha Nair",
-            email: "kavitha.nair@university.edu",
-            phone: "+91 98765 00005"
-        },
-        members: [
-            { name: "Riya Shah", rollNumber: "CS2116", email: "riya.shah@university.edu" },
-            { name: "Aditya Rao", rollNumber: "CS2117", email: "aditya.rao@university.edu" },
-            { name: "Kavya Jain", rollNumber: "CS2118", email: "kavya.jain@university.edu" }
-        ],
-        registrationDate: "2026-01-05",
-        status: "submitted",
-        pptSubmission: {
-            fileName: "Data_Dynamos_Proposal.pptx",
-            submittedAt: "2026-01-17 13:00",
-            fileSize: "6.1 MB",
-            fileUrl: "#"
-        },
-        reviewHistory: []
-    }
-];
+let authorizedUsers = [];
 
 // ===========================
 // Initialization
 // ===========================
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('adminName').textContent = currentAdmin;
-    document.getElementById('adminInitials').textContent = getInitials(currentAdmin);
-
-    const today = new Date().toISOString().split('T')[0];
-    const reviewDateInput = document.getElementById('reviewDate');
-    if (reviewDateInput) {
-        reviewDateInput.value = today;
-        reviewDateInput.min = today;
+document.addEventListener('DOMContentLoaded', async () => {
+    // Check authentication
+    if (!API.isAuthenticated()) {
+        window.location.href = '../Login/login.html';
+        return;
     }
 
-    // Initialize authorized users
-    initAuthorizedUsers();
+    // Load current user
+    await loadCurrentUser();
 
-    updateStatistics();
-    renderReviewsList();
-    renderTeamsGrid();
+    // Load all data
+    await loadDashboardData();
+
+    // Setup date input
+    setupDateInput();
 });
+
+// ===========================
+// Load Current User
+// ===========================
+async function loadCurrentUser() {
+    try {
+        const response = await API.auth.getCurrentUser();
+
+        if (response.success) {
+            currentAdmin = response.user.name;
+
+            // Update UI
+            document.getElementById('adminName').textContent = currentAdmin;
+            document.getElementById('adminInitials').textContent = response.user.initials;
+        } else {
+            console.error('Failed to load user:', response.message);
+            window.location.href = '../Login/login.html';
+        }
+    } catch (error) {
+        console.error('Error loading user:', error);
+    }
+}
+
+// ===========================
+// Load Dashboard Data
+// ===========================
+async function loadDashboardData() {
+    showLoading(true);
+
+    try {
+        // Load teams
+        await loadTeams();
+
+        // Load reviews
+        await loadReviews();
+
+        // Load users
+        await loadAuthorizedUsers();
+
+        // Update statistics
+        updateStatistics();
+
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        showToast('Failed to load dashboard data', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// ===========================
+// Load Teams
+// ===========================
+async function loadTeams() {
+    try {
+        const response = await API.teams.getAll();
+
+        if (response.success) {
+            teams = response.teams;
+            renderTeamsGrid();
+        } else {
+            showToast(response.message || 'Failed to load teams', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading teams:', error);
+    }
+}
+
+// ===========================
+// Load Reviews
+// ===========================
+async function loadReviews() {
+    try {
+        const response = await API.reviews.getAll();
+
+        if (response.success) {
+            reviews = response.reviews;
+            renderReviewsList();
+        } else {
+            showToast(response.message || 'Failed to load reviews', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading reviews:', error);
+    }
+}
+
+// ===========================
+// Load Authorized Users
+// ===========================
+async function loadAuthorizedUsers() {
+    try {
+        const response = await API.admin.getUsers();
+
+        if (response.success) {
+            authorizedUsers = response.users;
+            updateAuthorizedUserCount();
+        } else {
+            console.error('Failed to load users:', response.message);
+        }
+    } catch (error) {
+        console.error('Error loading users:', error);
+    }
+}
 
 // ===========================
 // Statistics Functions
 // ===========================
 function updateStatistics() {
     const totalTeams = teams.length;
-    const submittedTeams = teams.filter(t => t.pptSubmission !== null).length;
+    const submittedTeams = teams.filter(t => t.has_submission).length;
 
     document.getElementById('totalTeams').textContent = totalTeams;
     document.getElementById('submittedTeams').textContent = submittedTeams;
-
-    // Update authorized users count
-    updateAuthorizedUserCount();
+    document.getElementById('authorizedUserCount').textContent = authorizedUsers.length;
 
     const submissionProgress = totalTeams > 0 ? (submittedTeams / totalTeams) * 100 : 0;
     document.getElementById('submissionProgress').style.width = `${submissionProgress}%`;
+}
+
+function updateAuthorizedUserCount() {
+    const countElement = document.getElementById('authorizedUserCount');
+    const listCountBadge = document.getElementById('emailListCount');
+
+    if (countElement) {
+        countElement.textContent = authorizedUsers.length;
+    }
+    if (listCountBadge) {
+        listCountBadge.textContent = authorizedUsers.length;
+    }
+}
+
+// ===========================
+// Setup Date Input
+// ===========================
+function setupDateInput() {
+    const today = new Date().toISOString().split('T')[0];
+    const reviewDateInput = document.getElementById('reviewDate');
+    if (reviewDateInput) {
+        reviewDateInput.value = today;
+        reviewDateInput.min = today;
+    }
 }
 
 // ===========================
@@ -215,10 +199,8 @@ function renderReviewsList() {
     noReviewsMessage.style.display = 'none';
 
     container.innerHTML = reviews.map(review => {
-        const teamsReviewed = teams.filter(t =>
-            t.reviewHistory.some(r => r.reviewId === review.id)
-        ).length;
-        const totalTeamsWithPPT = teams.filter(t => t.pptSubmission !== null).length;
+        const teamsReviewed = review.teams_reviewed || 0;
+        const totalTeamsWithPPT = teams.filter(t => t.has_submission).length;
 
         return `
             <div class="review-item">
@@ -243,7 +225,7 @@ function renderReviewsList() {
                         </svg>
                         ${teamsReviewed}/${totalTeamsWithPPT} Reviewed
                     </span>
-                    <button class="btn btn-secondary btn-sm" onclick="deleteReview(${review.id})" title="Delete Review">
+                    <button class="btn btn-secondary btn-sm" onclick="deleteReview('${review.id}')" title="Delete Review">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"></polyline>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -255,7 +237,7 @@ function renderReviewsList() {
     }).join('');
 }
 
-function deleteReview(reviewId) {
+async function deleteReview(reviewId) {
     const review = reviews.find(r => r.id === reviewId);
     if (!review) return;
 
@@ -263,16 +245,21 @@ function deleteReview(reviewId) {
         return;
     }
 
-    reviews = reviews.filter(r => r.id !== reviewId);
+    try {
+        const response = await API.reviews.delete(reviewId);
 
-    teams.forEach(team => {
-        team.reviewHistory = team.reviewHistory.filter(r => r.reviewId !== reviewId);
-    });
-
-    updateStatistics();
-    renderReviewsList();
-    renderTeamsGrid();
-    showToast('Review deleted successfully', 'success');
+        if (response.success) {
+            reviews = reviews.filter(r => r.id !== reviewId);
+            renderReviewsList();
+            renderTeamsGrid();
+            showToast('Review deleted successfully', 'success');
+        } else {
+            showToast(response.message || 'Failed to delete review', 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting review:', error);
+        showToast('Failed to delete review', 'error');
+    }
 }
 
 // ===========================
@@ -292,7 +279,7 @@ function closeCreateReviewModal() {
     document.body.style.overflow = '';
 }
 
-function handleCreateReview(event) {
+async function handleCreateReview(event) {
     event.preventDefault();
 
     const name = document.getElementById('reviewName').value.trim();
@@ -304,29 +291,26 @@ function handleCreateReview(event) {
         return;
     }
 
-    if (reviews.some(r => r.name.toLowerCase() === name.toLowerCase())) {
-        showToast('A review with this name already exists', 'error');
-        return;
+    try {
+        const response = await API.reviews.create({
+            name,
+            date,
+            description
+        });
+
+        if (response.success) {
+            reviews.push(response.review);
+            renderReviewsList();
+            renderTeamsGrid();
+            closeCreateReviewModal();
+            showToast(`Review "${name}" created successfully!`, 'success');
+        } else {
+            showToast(response.message || 'Failed to create review', 'error');
+        }
+    } catch (error) {
+        console.error('Error creating review:', error);
+        showToast('Failed to create review', 'error');
     }
-
-    const newReview = {
-        id: reviews.length > 0 ? Math.max(...reviews.map(r => r.id)) + 1 : 1,
-        name: name,
-        date: date,
-        description: description,
-        status: "active",
-        createdBy: currentAdmin,
-        createdAt: getCurrentDateTime()
-    };
-
-    reviews.push(newReview);
-
-    updateStatistics();
-    renderReviewsList();
-    renderTeamsGrid();
-    closeCreateReviewModal();
-
-    showToast(`Review "${name}" created successfully!`, 'success');
 }
 
 // ===========================
@@ -349,35 +333,34 @@ function renderTeamsGrid() {
     let filteredTeams = [...teams];
 
     if (filter === 'submitted') {
-        filteredTeams = teams.filter(t => t.pptSubmission !== null);
+        filteredTeams = teams.filter(t => t.has_submission);
     } else if (filter === 'not-submitted') {
-        filteredTeams = teams.filter(t => t.pptSubmission === null);
+        filteredTeams = teams.filter(t => !t.has_submission);
     }
 
     const searchValue = document.getElementById('searchTeams').value.toLowerCase();
     if (searchValue) {
         filteredTeams = filteredTeams.filter(t =>
-            t.teamName.toLowerCase().includes(searchValue) ||
-            t.projectName.toLowerCase().includes(searchValue) ||
+            t.team_name.toLowerCase().includes(searchValue) ||
+            t.project_name.toLowerCase().includes(searchValue) ||
             t.leader.name.toLowerCase().includes(searchValue) ||
             t.mentor.name.toLowerCase().includes(searchValue)
         );
     }
 
     container.innerHTML = filteredTeams.map((team, index) => {
-        // Find the original index in the teams array for numbering
         const teamNumber = teams.indexOf(team) + 1;
         return createTeamCard(team, teamNumber);
     }).join('');
 }
 
 function createTeamCard(team, teamNumber) {
-    const hasSubmission = team.pptSubmission !== null;
+    const hasSubmission = team.has_submission;
     const statusClass = hasSubmission ? 'submitted' : 'not-submitted';
     const statusText = hasSubmission ? 'PPT Submitted' : 'Not Submitted';
 
     return `
-        <div class="team-card" onclick="openTeamActionsModal(${team.id})" data-team-id="${team.id}">
+        <div class="team-card" onclick="openTeamActionsModal('${team.id}')" data-team-id="${team.id}">
             <div class="team-card-header">
                 <div class="team-number-badge">
                     <span>Team ${teamNumber}</span>
@@ -388,8 +371,8 @@ function createTeamCard(team, teamNumber) {
                 </div>
             </div>
             <div class="team-card-body">
-                <h3 class="team-name">${team.teamName}</h3>
-                <p class="project-name">${team.projectName}</p>
+                <h3 class="team-name">${team.team_name}</h3>
+                <p class="project-name">${team.project_name}</p>
                
                 <div class="team-info-grid">
                     <div class="info-row">
@@ -432,7 +415,7 @@ function createTeamCard(team, teamNumber) {
                             </svg>
                             Mentor Email
                         </div>
-                        <div class="info-value">${team.mentor.email}</div>
+                        <div class="info-value">${team.mentor.email || '-'}</div>
                     </div>
                 </div>
             </div>
@@ -465,13 +448,12 @@ function openTeamActionsModal(teamId) {
 
     currentActionTeamId = teamId;
 
-    // Get team number
     const teamNumber = teams.indexOf(team) + 1;
-    const hasSubmission = team.pptSubmission !== null;
+    const hasSubmission = team.has_submission;
 
     document.getElementById('teamActionsAvatar').innerHTML = `<span>Team ${teamNumber}</span>`;
-    document.getElementById('teamActionsName').textContent = team.teamName;
-    document.getElementById('teamActionsProject').textContent = team.projectName;
+    document.getElementById('teamActionsName').textContent = team.team_name;
+    document.getElementById('teamActionsProject').textContent = team.project_name;
 
     document.getElementById('teamActionsLead').textContent = team.leader.name;
     document.getElementById('teamActionsMentor').textContent = team.mentor.name;
@@ -484,8 +466,9 @@ function openTeamActionsModal(teamId) {
         statusIcon.classList.remove('submitted');
     }
 
+    // Don't disable the button - let the viewPPT function check for submissions
     const pptBtn = document.getElementById('viewPPTBtn');
-    pptBtn.disabled = !hasSubmission;
+    // pptBtn.disabled = !hasSubmission; // Commented out to allow checking for submissions dynamically
 
     populateReviewButtons(team);
 
@@ -501,7 +484,7 @@ function closeTeamActionsModal() {
 
 function populateReviewButtons(team) {
     const container = document.getElementById('teamActionsReviews');
-    const hasSubmission = team.pptSubmission !== null;
+    const hasSubmission = team.has_submission;
 
     if (reviews.length === 0) {
         container.innerHTML = `
@@ -516,36 +499,34 @@ function populateReviewButtons(team) {
     }
 
     container.innerHTML = reviews.map(review => {
-        const teamReviews = team.reviewHistory.filter(r => r.reviewId === review.id);
-        const myReview = teamReviews.find(r => r.reviewedBy === currentAdmin);
-        const isCompleted = myReview !== undefined;
-        const totalReviewers = teamReviews.length;
-        const buttonClass = isCompleted ? 'completed' : '';
-
         return `
-            <button class="btn-review-num ${buttonClass}"
-                    onclick="openReviewForTeam(${team.id}, ${review.id})"
+            <button class="btn-review-num"
+                    onclick="openReviewForTeam('${team.id}', '${review.id}')"
                     ${!hasSubmission ? 'disabled' : ''}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                 </svg>
                 ${review.name}
-                ${totalReviewers > 0 ? `<span class="review-count">(${totalReviewers})</span>` : ''}
-                ${isCompleted ? `
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                ` : ''}
             </button>
         `;
     }).join('');
 }
 
 function viewPPTFromActions() {
+    console.log('=== VIEW PPT CLICKED ==='); // DEBUG
+    console.log('currentActionTeamId:', currentActionTeamId); // DEBUG
+    
     if (currentActionTeamId) {
+        // Save the team ID before closing modal (which sets it to null)
+        const teamId = currentActionTeamId;
+        console.log('Saved teamId:', teamId); // DEBUG
         closeTeamActionsModal();
-        viewPPT(currentActionTeamId);
+        console.log('Modal closed, now calling viewPPT with saved ID:', teamId); // DEBUG
+        viewPPT(teamId);
+    } else {
+        console.error('No currentActionTeamId set!'); // DEBUG
+        showToast('Unable to load team information', 'error');
     }
 }
 
@@ -558,25 +539,25 @@ function viewTeamDetails(teamId) {
 
     closeTeamActionsModal();
 
-    document.getElementById('modalTeamName').textContent = team.teamName;
-    document.getElementById('modalProjectName').textContent = team.projectName;
-    document.getElementById('modalRegDate').textContent = formatDate(team.registrationDate);
+    document.getElementById('modalTeamName').textContent = team.team_name;
+    document.getElementById('modalProjectName').textContent = team.project_name;
+    document.getElementById('modalRegDate').textContent = formatDate(team.registration_date);
 
     document.getElementById('modalLeaderName').textContent = team.leader.name;
     document.getElementById('leaderInitials').textContent = getInitials(team.leader.name);
-    document.getElementById('modalLeaderRoll').textContent = team.leader.rollNumber;
+    document.getElementById('modalLeaderRoll').textContent = team.leader.roll_number;
     document.getElementById('modalLeaderEmail').textContent = team.leader.email;
     document.getElementById('modalLeaderPhone').textContent = team.leader.phone;
 
     document.getElementById('modalMentorName').textContent = team.mentor.name;
     document.getElementById('mentorInitials').textContent = getInitials(team.mentor.name);
-    document.getElementById('modalMentorEmail').textContent = team.mentor.email;
-    document.getElementById('modalMentorPhone').textContent = team.mentor.phone;
+    document.getElementById('modalMentorEmail').textContent = team.mentor.email || '-';
+    document.getElementById('modalMentorPhone').textContent = team.mentor.phone || '-';
 
     const membersContainer = document.getElementById('modalMembers');
     membersContainer.innerHTML = '';
 
-    if (team.members.length === 0) {
+    if (!team.members || team.members.length === 0) {
         membersContainer.innerHTML = '<div class="empty-state">No additional team members</div>';
     } else {
         team.members.forEach(member => {
@@ -584,7 +565,7 @@ function viewTeamDetails(teamId) {
             memberCard.className = 'member-card';
             memberCard.innerHTML = `
                 <div class="member-name">${member.name}</div>
-                <div class="member-details">Roll: ${member.rollNumber} | Email: ${member.email}</div>
+                <div class="member-details">Roll: ${member.roll_number} | Email: ${member.email}</div>
             `;
             membersContainer.appendChild(memberCard);
         });
@@ -602,22 +583,152 @@ function closeTeamModal() {
 // ===========================
 // View PPT Modal
 // ===========================
-function viewPPT(teamId) {
+async function viewPPT(teamId) {
+    console.log('viewPPT called for team:', teamId); // DEBUG
     const team = teams.find(t => t.id === teamId);
-    if (!team || !team.pptSubmission) {
-        showToast('No PPT submission found for this team', 'error');
+    console.log('Found team:', team); // DEBUG
+    
+    if (!team) {
+        showToast('Team not found', 'error');
         return;
     }
+    
+    // Remove the has_submission check - let's try to fetch anyway
+    console.log('Team has_submission status:', team.has_submission); // DEBUG
 
     currentReviewTeamId = teamId;
     closeTeamActionsModal();
 
-    document.getElementById('pptModalTitle').textContent = `${team.teamName} - PPT`;
-    document.getElementById('pptFileName').textContent = team.pptSubmission.fileName;
-    document.getElementById('pptMeta').textContent = `Submitted: ${formatDateTime(team.pptSubmission.submittedAt)} • Size: ${team.pptSubmission.fileSize}`;
+    try {
+        console.log('Fetching submissions for team:', teamId); // DEBUG
+        const response = await API.submissions.getByTeam(teamId);
+        console.log('Submissions API response:', response); // DEBUG
 
-    document.getElementById('viewPPTModal').classList.add('active');
+        if (response.success && response.submissions && response.submissions.length > 0) {
+            const latestSubmission = response.submissions[0];
+            console.log('Latest submission full object:', JSON.stringify(latestSubmission, null, 2)); // DEBUG
+            console.log('Submission type:', latestSubmission.submission_type); // DEBUG
+            console.log('Drive link:', latestSubmission.drive_link); // DEBUG
+
+            // Check if it's a Drive link submission
+            if (latestSubmission.submission_type === 'drive_link' && latestSubmission.drive_link) {
+                console.log('Detected drive link submission'); // DEBUG
+                
+                // Convert Drive link to preview/view mode
+                let viewUrl = latestSubmission.drive_link;
+                console.log('Original URL:', viewUrl); // DEBUG
+                
+                // For Google Slides: convert /edit to /preview
+                if (viewUrl.includes('/presentation/d/')) {
+                    viewUrl = viewUrl.replace('/edit', '/preview');
+                    console.log('Converted Google Slides URL'); // DEBUG
+                }
+                // For Google Drive files: ensure it's in preview mode
+                else if (viewUrl.includes('/file/d/')) {
+                    // Keep /view or convert to /preview - both work
+                    if (!viewUrl.includes('/preview')) {
+                        viewUrl = viewUrl.replace('/view', '/preview');
+                    }
+                    console.log('Converted Google Drive file URL'); // DEBUG
+                }
+                
+                console.log('Final preview URL:', viewUrl); // DEBUG
+                
+                // Use anchor click method which is more reliable than window.open
+                const link = document.createElement('a');
+                link.href = viewUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showToast(`Opening presentation for ${team.team_name}`, 'success');
+                return;
+            } else {
+                console.log('Not a drive link submission, using modal'); // DEBUG
+            }
+
+            // Handle file upload submissions (existing logic)
+            document.getElementById('pptModalTitle').textContent = `${team.team_name} - PPT`;
+            document.getElementById('pptFileName').textContent = latestSubmission.file_name;
+            document.getElementById('pptMeta').textContent =
+                `Submitted: ${formatDateTime(latestSubmission.uploaded_at)} • Size: ${latestSubmission.file_size || 'N/A'}`;
+
+            document.getElementById('viewPPTModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        } else {
+            console.log('No submissions found in response'); // DEBUG
+            console.log('Response.success:', response.success);
+            console.log('Response.submissions:', response.submissions);
+            showToast('No PPT submission found for this team', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading submission:', error);
+        console.error('Error stack:', error.stack);
+        showToast('Failed to load submission: ' + error.message, 'error');
+    }
+}
+
+// Show a modal with a clickable Drive link when popup is blocked
+function showDriveLinkModal(url, teamName) {
+    // Create modal HTML if it doesn't exist
+    let modal = document.getElementById('driveLinkModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'driveLinkModal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-overlay" onclick="closeDriveLinkModal()"></div>
+            <div class="modal-container modal-sm">
+                <div class="modal-header">
+                    <div class="modal-title-group">
+                        <h2 class="modal-title" id="driveLinkModalTitle">View Presentation</h2>
+                    </div>
+                    <button class="close-btn" onclick="closeDriveLinkModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body" style="text-align: center; padding: 30px;">
+                    <p style="margin-bottom: 20px; color: #64748b;">
+                        Popup was blocked. Click the link below to view the presentation:
+                    </p>
+                    <a id="driveLinkUrl" href="#" target="_blank" rel="noopener noreferrer" 
+                       style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; transition: transform 0.2s, box-shadow 0.2s;"
+                       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 15px rgba(79, 70, 229, 0.4)';"
+                       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        Open Presentation
+                    </a>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    
+    // Update title and link
+    document.getElementById('driveLinkModalTitle').textContent = `${teamName} - Presentation`;
+    const linkElement = document.getElementById('driveLinkUrl');
+    linkElement.href = url;
+    
+    // Show the modal
+    modal.classList.add('active');
     document.body.style.overflow = 'hidden';
+}
+
+function closeDriveLinkModal() {
+    const modal = document.getElementById('driveLinkModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
 }
 
 function closeViewPPTModal() {
@@ -625,19 +736,59 @@ function closeViewPPTModal() {
     document.body.style.overflow = '';
 }
 
-function downloadPPT() {
-    const team = teams.find(t => t.id === currentReviewTeamId);
-    if (!team || !team.pptSubmission) return;
+async function downloadPPT() {
+    try {
+        const response = await API.submissions.getByTeam(currentReviewTeamId);
 
-    showToast(`Downloading ${team.pptSubmission.fileName}...`, 'info');
+        if (response.success && response.submissions.length > 0) {
+            const submission = response.submissions[0];
+            
+            // Handle Drive link submissions
+            if (submission.submission_type === 'drive_link' && submission.drive_link) {
+                // Open the Drive link in a new tab (user can download from there)
+                window.open(submission.drive_link, '_blank');
+                showToast('Opening Google Drive link...', 'info');
+                return;
+            }
+            
+            // Handle file upload submissions
+            const downloadUrl = API.submissions.getDownloadUrl(submission.id);
+
+            // Open download in new window
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank';
+            link.download = submission.file_name;
+
+            // Add auth header via fetch
+            const token = API.getAccessToken();
+            const fetchResponse = await fetch(downloadUrl, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (fetchResponse.ok) {
+                const blob = await fetchResponse.blob();
+                const url = window.URL.createObjectURL(blob);
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+                showToast(`Downloading ${submission.file_name}...`, 'info');
+            } else {
+                showToast('Failed to download file', 'error');
+            }
+        }
+    } catch (error) {
+        console.error('Error downloading:', error);
+        showToast('Failed to download file', 'error');
+    }
 }
 
 // ===========================
 // Review Modal Functions
 // ===========================
-function openReviewForTeam(teamId, reviewId) {
-    console.log('Opening review for team:', teamId, 'review:', reviewId);
-
+async function openReviewForTeam(teamId, reviewId) {
     currentReviewTeamId = teamId;
     currentReviewId = reviewId;
     allReviewsHistoryExpanded = false;
@@ -651,48 +802,41 @@ function openReviewForTeam(teamId, reviewId) {
         return;
     }
 
-    if (!team.pptSubmission) {
+    if (!team.has_submission) {
         showToast('This team has not submitted their PPT yet', 'warning');
         return;
     }
 
-    // Close team actions modal first
     closeTeamActionsModal();
 
     // Populate header
-    document.getElementById('reviewModalTeamName').textContent = team.teamName;
+    document.getElementById('reviewModalTeamName').textContent = team.team_name;
     document.getElementById('reviewNameBadge').textContent = review.name;
 
     // Populate team summary
-    document.getElementById('reviewProjectName').textContent = team.projectName;
+    document.getElementById('reviewProjectName').textContent = team.project_name;
     document.getElementById('reviewTeamLead').textContent = team.leader.name;
     document.getElementById('reviewMentor').textContent = team.mentor.name;
 
-    // Populate PPT details
-    document.getElementById('reviewPPTName').textContent = team.pptSubmission.fileName;
-    document.getElementById('reviewSubmitTime').textContent = formatDateTime(team.pptSubmission.submittedAt);
-
-    // Check if current user has already submitted a review
-    const myReview = team.reviewHistory.find(r => r.reviewId === reviewId && r.reviewedBy === currentAdmin);
-
-    if (myReview) {
-        // Show submitted review, hide form
-        showSubmittedReview(myReview);
-        hideReviewForm();
-    } else {
-        // Show form, hide submitted review section
-        hideSubmittedReview();
-        showReviewForm();
-        clearReviewForm();
+    // Load submission details
+    try {
+        const subResponse = await API.submissions.getByTeam(teamId);
+        if (subResponse.success && subResponse.submissions.length > 0) {
+            const submission = subResponse.submissions[0];
+            document.getElementById('reviewPPTName').textContent = submission.file_name;
+            document.getElementById('reviewSubmitTime').textContent = formatDateTime(submission.uploaded_at);
+        }
+    } catch (error) {
+        console.error('Error loading submission:', error);
     }
 
-    // Render previous reviews from other faculty
-    renderPreviousReviews(team, reviewId);
+    // Load comments for this review
+    await loadReviewComments(reviewId, teamId);
 
-    // Render all reviews history
-    renderAllReviewsHistory(team);
-
-    // Reset toggle button
+    // Reset form
+    hideSubmittedReview();
+    showReviewForm();
+    clearReviewForm();
     resetHistoryToggle();
 
     // Open the modal
@@ -706,8 +850,31 @@ function closeReviewModal() {
     currentReviewTeamId = null;
     currentReviewId = null;
     isEditingReview = false;
-
     clearReviewForm();
+}
+
+async function loadReviewComments(reviewId, teamId) {
+    try {
+        const response = await API.reviews.getComments(reviewId, teamId);
+
+        if (response.success) {
+            const comments = response.comments;
+            const user = API.getUser();
+
+            // Find current user's comment
+            const myComment = comments.find(c => c.user_id === user.id);
+
+            if (myComment) {
+                showSubmittedReview(myComment);
+                hideReviewForm();
+            }
+
+            // Render other comments
+            renderPreviousReviews(comments.filter(c => c.user_id !== user.id));
+        }
+    } catch (error) {
+        console.error('Error loading comments:', error);
+    }
 }
 
 // ===========================
@@ -717,17 +884,15 @@ function showSubmittedReview(review) {
     const section = document.getElementById('yourSubmittedReviewSection');
     const card = document.getElementById('yourSubmittedReviewCard');
 
-    const statusClass = getStatusClass(review.status);
-
     card.innerHTML = `
         <div class="submitted-review-header">
             <div class="submitted-review-info">
                 <div class="submitted-review-avatar">
-                    ${getInitials(currentAdmin)}
+                    ${review.reviewer_initials}
                 </div>
                 <div class="submitted-review-meta">
                     <span class="submitted-review-name">
-                        ${currentAdmin}
+                        ${review.reviewer_name}
                         <span class="you-badge">YOU</span>
                     </span>
                     <span class="submitted-review-time">
@@ -735,7 +900,7 @@ function showSubmittedReview(review) {
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg>
-                        ${formatDateTime(review.reviewedAt)}
+                        ${formatDateTime(review.reviewed_at)}
                     </span>
                 </div>
             </div>
@@ -747,33 +912,16 @@ function showSubmittedReview(review) {
                     </svg>
                     Edit
                 </button>
-                <button class="btn-delete" onclick="deleteMyReview()">
+                <button class="btn-delete" onclick="deleteMyReview('${review.id}')">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"></polyline>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                        <line x1="14" y1="11" x2="14" y2="17"></line>
                     </svg>
                     Delete
                 </button>
             </div>
         </div>
-       
-        <div class="submitted-review-badges">
-            <span class="submitted-status-badge ${statusClass}">
-                ${getStatusEmoji(review.status)} ${review.status}
-            </span>
-            ${review.marks ? `
-                <span class="submitted-marks-badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    ${review.marks}/100 Marks
-                </span>
-            ` : ''}
-        </div>
-       
+        
         <div class="submitted-review-content">
             <div class="submitted-feedback-section">
                 <span class="submitted-feedback-label">
@@ -784,20 +932,6 @@ function showSubmittedReview(review) {
                 </span>
                 <p class="submitted-feedback-text">${review.feedback}</p>
             </div>
-           
-            ${review.recommendations ? `
-                <div class="submitted-recommendations-section">
-                    <span class="submitted-recommendations-label">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="8" x2="12" y2="12"></line>
-                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
-                        Recommendations
-                    </span>
-                    <p class="submitted-recommendations-text">${review.recommendations}</p>
-                </div>
-            ` : ''}
         </div>
     `;
 
@@ -810,7 +944,9 @@ function hideSubmittedReview() {
 
 function showReviewForm() {
     const section = document.getElementById('reviewFormSection');
+    const content = document.getElementById('reviewFormContent');
     section.style.display = 'block';
+    content.style.display = 'block';
 
     if (isEditingReview) {
         document.getElementById('reviewFormTitle').textContent = 'Edit Your Review';
@@ -822,12 +958,17 @@ function showReviewForm() {
 }
 
 function hideReviewForm() {
-    document.getElementById('reviewFormSection').style.display = 'none';
+    // Only hide the form content, keep the section visible so consolidated report stays accessible
+    const content = document.getElementById('reviewFormContent');
+    if (content) {
+        content.style.display = 'none';
+    }
 }
 
 function clearReviewForm() {
     document.getElementById('reviewFeedback').value = '';
-    // Removed: status, marks, recommendations clear
+    document.getElementById('consolidatedFeedback').value = '';
+    document.getElementById('publishToTeam').checked = false;
 }
 
 function resetHistoryToggle() {
@@ -848,199 +989,175 @@ function resetHistoryToggle() {
 }
 
 // ===========================
-// Edit & Delete Review Functions
+// Render Previous Reviews
 // ===========================
-function editMyReview() {
-    const team = teams.find(t => t.id === currentReviewTeamId);
-    if (!team) return;
+function renderPreviousReviews(comments) {
+    const section = document.getElementById('previousReviewsSection');
+    const container = document.getElementById('previousReviewsContainer');
+    const countBadge = document.getElementById('reviewCountBadge');
 
-    const myReview = team.reviewHistory.find(r => r.reviewId === currentReviewId && r.reviewedBy === currentAdmin);
-    if (!myReview) return;
+    if (!comments || comments.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
 
-    isEditingReview = true;
+    section.style.display = 'block';
+    countBadge.textContent = `${comments.length} review${comments.length > 1 ? 's' : ''}`;
 
-    // Populate form with existing data
-    // Populate form with existing data
-    document.getElementById('reviewFeedback').value = myReview.feedback || '';
-    // Removed: status, marks, recommendations population
-
-    // Hide submitted review, show form
-    hideSubmittedReview();
-    showReviewForm();
-
-    // Scroll to form
-    document.getElementById('reviewFormSection').scrollIntoView({ behavior: 'smooth' });
+    container.innerHTML = comments.map(review => `
+        <div class="previous-review-card">
+            <div class="previous-review-header">
+                <div class="reviewer-info">
+                    <div class="reviewer-avatar">
+                        ${review.reviewer_initials}
+                    </div>
+                    <div class="reviewer-details">
+                        <span class="reviewer-name">${review.reviewer_name}</span>
+                        <span class="review-timestamp">${formatDateTime(review.reviewed_at)}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="previous-review-content">
+                <div class="review-feedback-text">${review.feedback}</div>
+            </div>
+        </div>
+    `).join('');
 }
 
-function deleteMyReview() {
+// ===========================
+// Edit & Delete Review Functions
+// ===========================
+async function editMyReview() {
+    isEditingReview = true;
+
+    try {
+        const response = await API.reviews.getComments(currentReviewId, currentReviewTeamId);
+
+        if (response.success) {
+            const user = API.getUser();
+            const myComment = response.comments.find(c => c.user_id === user.id);
+
+            if (myComment) {
+                document.getElementById('reviewFeedback').value = myComment.feedback || '';
+                hideSubmittedReview();
+                showReviewForm();
+                document.getElementById('reviewFormSection').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    } catch (error) {
+        console.error('Error loading review for edit:', error);
+    }
+}
+
+async function deleteMyReview(commentId) {
     if (!confirm('Are you sure you want to delete your review? This action cannot be undone.')) {
         return;
     }
 
-    const team = teams.find(t => t.id === currentReviewTeamId);
-    if (!team) return;
+    try {
+        const response = await API.reviews.deleteComment(commentId);
 
-    // Remove the review
-    team.reviewHistory = team.reviewHistory.filter(
-        r => !(r.reviewId === currentReviewId && r.reviewedBy === currentAdmin)
-    );
-
-    // Update UI
-    hideSubmittedReview();
-    showReviewForm();
-    clearReviewForm();
-
-    // Re-render other sections
-    renderPreviousReviews(team, currentReviewId);
-    renderAllReviewsHistory(team);
-    renderReviewsList();
-    renderTeamsGrid();
-
-    showToast('Your review has been deleted', 'success');
+        if (response.success) {
+            hideSubmittedReview();
+            showReviewForm();
+            clearReviewForm();
+            showToast('Your review has been deleted', 'success');
+        } else {
+            showToast(response.message || 'Failed to delete review', 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting review:', error);
+        showToast('Failed to delete review', 'error');
+    }
 }
 
 function cancelReviewForm() {
     if (isEditingReview) {
-        // Go back to showing submitted review
-        const team = teams.find(t => t.id === currentReviewTeamId);
-        const myReview = team?.reviewHistory.find(r => r.reviewId === currentReviewId && r.reviewedBy === currentAdmin);
-
-        if (myReview) {
-            showSubmittedReview(myReview);
-            hideReviewForm();
-            isEditingReview = false;
-        }
+        loadReviewComments(currentReviewId, currentReviewTeamId);
+        isEditingReview = false;
     } else {
         closeReviewModal();
     }
 }
 
 // ===========================
-// Render Previous Reviews
+// Submit Review
 // ===========================
-function renderPreviousReviews(team, reviewId) {
-    const section = document.getElementById('previousReviewsSection');
-    const container = document.getElementById('previousReviewsContainer');
-    const countBadge = document.getElementById('reviewCountBadge');
+async function submitReview() {
+    const feedback = document.getElementById('reviewFeedback').value.trim();
 
-    // Get all reviews for this specific review ID from OTHER faculty
-    const otherFacultyReviews = team.reviewHistory.filter(
-        r => r.reviewId === reviewId && r.reviewedBy !== currentAdmin
-    );
-
-    if (otherFacultyReviews.length === 0) {
-        section.style.display = 'none';
+    if (!feedback) {
+        showToast('Please enter your feedback', 'error');
         return;
     }
 
-    section.style.display = 'block';
-    countBadge.textContent = `${otherFacultyReviews.length} review${otherFacultyReviews.length > 1 ? 's' : ''}`;
+    try {
+        const response = await API.reviews.addComment(currentReviewId, currentReviewTeamId, {
+            feedback: feedback,
+            status: 'Submitted'
+        });
 
-    container.innerHTML = otherFacultyReviews.map(review => {
-        const statusClass = getStatusClass(review.status);
+        if (response.success) {
+            showToast(isEditingReview ? 'Your review has been updated!' : 'Review added successfully!', 'success');
+            isEditingReview = false;
 
-        return `
-            <div class="previous-review-card">
-                <div class="previous-review-header">
-                    <div class="reviewer-info">
-                        <div class="reviewer-avatar">
-                            ${getInitials(review.reviewedBy)}
-                        </div>
-                        <div class="reviewer-details">
-                            <span class="reviewer-name">${review.reviewedBy}</span>
-                            <span class="review-timestamp">${formatDateTime(review.reviewedAt)}</span>
-                        </div>
-                    </div>
-                    <div class="review-meta-badges">
-                        <span class="status-badge ${statusClass}">${review.status}</span>
-                        ${review.marks ? `
-                            <span class="marks-badge">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                                </svg>
-                                ${review.marks}/100
-                            </span>
-                        ` : ''}
-                    </div>
-                </div>
-                <div class="previous-review-content">
-                    <div class="review-feedback-text">${review.feedback}</div>
-                    ${review.recommendations ? `
-                        <div class="review-recommendations">
-                            <span class="recommendations-label">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                </svg>
-                                Recommendations
-                            </span>
-                            <p class="recommendations-text">${review.recommendations}</p>
-                        </div>
-                    ` : ''}
-                </div>
-            </div>
-        `;
-    }).join('');
+            // Reload comments
+            await loadReviewComments(currentReviewId, currentReviewTeamId);
+
+            // Reload reviews list
+            await loadReviews();
+        } else {
+            showToast(response.message || 'Failed to submit review', 'error');
+        }
+    } catch (error) {
+        console.error('Error submitting review:', error);
+        showToast('Failed to submit review', 'error');
+    }
 }
 
 // ===========================
-// Render All Reviews History
+// Consolidated Report
 // ===========================
-function renderAllReviewsHistory(team) {
-    const section = document.getElementById('allReviewsHistorySection');
-    const container = document.getElementById('allReviewsHistoryContainer');
+async function saveConsolidatedReport() {
+    const feedback = document.getElementById('consolidatedFeedback').value.trim();
+    const publish = document.getElementById('publishToTeam').checked;
 
-    if (team.reviewHistory.length === 0) {
-        section.style.display = 'none';
+    if (!feedback) {
+        showToast('Please enter content for the consolidated report', 'error');
         return;
     }
 
-    section.style.display = 'block';
+    // Validate that we have the required IDs
+    if (!currentReviewId || !currentReviewTeamId) {
+        console.error('Missing IDs - currentReviewId:', currentReviewId, 'currentReviewTeamId:', currentReviewTeamId);
+        showToast('Error: Review context not found. Please reopen the review.', 'error');
+        return;
+    }
 
-    // Group reviews by review ID
-    const groupedReviews = {};
-    team.reviewHistory.forEach(review => {
-        if (!groupedReviews[review.reviewId]) {
-            groupedReviews[review.reviewId] = [];
+    try {
+        console.log('Saving consolidated report:', { reviewId: currentReviewId, teamId: currentReviewTeamId, content: feedback, is_published: publish });
+        
+        const response = await API.reviews.saveConsolidatedReport(currentReviewId, currentReviewTeamId, {
+            content: feedback,
+            is_published: publish
+        });
+
+        console.log('Save report response:', response);
+
+        if (response.success) {
+            showToast('Consolidated report saved successfully!', 'success');
+
+            if (publish) {
+                const badge = document.getElementById('publishedBadge');
+                if (badge) badge.style.display = 'inline-block';
+            }
+        } else {
+            showToast(response.message || 'Failed to save report', 'error');
         }
-        groupedReviews[review.reviewId].push(review);
-    });
-
-    let html = '';
-
-    Object.keys(groupedReviews).forEach(reviewId => {
-        const reviewInfo = reviews.find(r => r.id === parseInt(reviewId));
-        const reviewsInGroup = groupedReviews[reviewId];
-
-        if (reviewInfo) {
-            html += `
-                <div class="review-history-group">
-                    <div class="review-history-group-header">
-                        <span class="review-history-group-title">${reviewInfo.name}</span>
-                        <span class="review-history-group-date">${formatDate(reviewInfo.date)}</span>
-                    </div>
-                    <div class="review-history-items">
-                        ${reviewsInGroup.map(review => `
-                            <div class="review-history-item">
-                                <div class="review-history-item-header">
-                                    <span class="review-history-reviewer">
-                                        ${review.reviewedBy}
-                                        ${review.reviewedBy === currentAdmin ? ' (You)' : ''}
-                                    </span>
-                                    <span class="review-history-status">${review.status}${review.marks ? ` • ${review.marks}/100` : ''}</span>
-                                </div>
-                                <p class="review-history-feedback">${review.feedback}</p>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-    });
-
-    container.innerHTML = html || '<p class="no-previous-reviews">No review history available.</p>';
+    } catch (error) {
+        console.error('Error saving report:', error);
+        showToast('Failed to save report', 'error');
+    }
 }
 
 function toggleAllReviewsHistory() {
@@ -1072,381 +1189,37 @@ function toggleAllReviewsHistory() {
 
 function openPPTFromReview() {
     if (currentReviewTeamId) {
+        // Save the team ID before closing the modal (closeReviewModal clears currentReviewTeamId)
+        const teamId = currentReviewTeamId;
         closeReviewModal();
-        viewPPT(currentReviewTeamId);
+        viewPPT(teamId);
     }
 }
-
-// ===========================
-// Submit Review
-// ===========================
-// ===========================
-// Submit Review
-// ===========================
-function submitReview() {
-    const team = teams.find(t => t.id === currentReviewTeamId);
-    const review = reviews.find(r => r.id === currentReviewId);
-
-    if (!team || !review) {
-        showToast('Error: Team or Review not found', 'error');
-        return;
-    }
-
-    const feedback = document.getElementById('reviewFeedback').value.trim();
-    // Removed: status, marks, recommendations
-
-    if (!feedback) {
-        showToast('Please enter your feedback', 'error');
-        return;
-    }
-
-    // Find existing review by current user
-    const existingIndex = team.reviewHistory.findIndex(
-        r => r.reviewId === currentReviewId && r.reviewedBy === currentAdmin
-    );
-
-    const reviewData = {
-        reviewId: currentReviewId,
-        reviewName: review.name,
-        feedback: feedback,
-        status: 'Submitted', // Default status since user input is removed
-        marks: null,
-        recommendations: null, // Removed recommendations
-        reviewedBy: currentAdmin,
-        reviewedAt: getCurrentDateTime()
-    };
-
-    if (existingIndex >= 0) {
-        team.reviewHistory[existingIndex] = reviewData;
-        showToast('Your review has been updated!', 'success');
-    } else {
-        team.reviewHistory.push(reviewData);
-        showToast('Review added successfully!', 'success');
-    }
-
-    // Update UI - show submitted review, hide form
-    showSubmittedReview(reviewData);
-    hideReviewForm();
-    isEditingReview = false;
-
-    // Re-render other sections
-    renderPreviousReviews(team, currentReviewId);
-    renderAllReviewsHistory(team);
-    renderReviewsList();
-    renderTeamsGrid();
-}
-
-// ===========================
-// Consolidated Report
-// ===========================
-function saveConsolidatedReport() {
-    const team = teams.find(t => t.id === currentReviewTeamId);
-    if (!team) return;
-
-    const feedback = document.getElementById('consolidatedFeedback').value.trim();
-    const publish = document.getElementById('publishToTeam').checked;
-
-    if (!feedback) {
-        showToast('Please enter content for the consolidated report', 'error');
-        return;
-    }
-
-    // Save report to team object (mimicking backend)
-    team.consolidatedReport = {
-        reviewId: currentReviewId,
-        content: feedback,
-        isPublished: publish,
-        updatedAt: getCurrentDateTime(),
-        updatedBy: currentAdmin
-    };
-
-    showToast('Consolidated report saved successfully!', 'success');
-
-    // Update UI elements if needed (e.g. show "Published" badge)
-    if (publish) {
-        const badge = document.getElementById('publishedBadge');
-        if (badge) badge.style.display = 'inline-block';
-    }
-}
-
-// ===========================
-// Utility Functions
-// ===========================
-function getStatusClass(status) {
-    const statusMap = {
-        'Excellent': 'excellent',
-        'Good': 'good',
-        'Satisfactory': 'satisfactory',
-        'Needs Improvement': 'needs-improvement',
-        'Rejected': 'rejected'
-    };
-    return statusMap[status] || 'satisfactory';
-}
-
-function getStatusEmoji(status) {
-    const emojiMap = {
-        'Excellent': '🌟',
-        'Good': '👍',
-        'Satisfactory': '✓',
-        'Needs Improvement': '⚠️',
-        'Rejected': '❌'
-    };
-    return emojiMap[status] || '📝';
-}
-
-function getInitials(name) {
-    if (!name) return '??';
-    return name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-}
-
-function formatDate(dateStr) {
-    if (!dateStr) return '-';
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-IN', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
-}
-
-function formatDateTime(dateTimeStr) {
-    if (!dateTimeStr) return '-';
-
-    let date;
-    if (dateTimeStr.includes(' ')) {
-        const [datePart, timePart] = dateTimeStr.split(' ');
-        date = new Date(`${datePart}T${timePart}`);
-    } else {
-        date = new Date(dateTimeStr);
-    }
-
-    return date.toLocaleDateString('en-IN', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-}
-
-function getCurrentDateTime() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
-}
-
-// ===========================
-// Toast Notification
-// ===========================
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    const toastMessage = document.getElementById('toastMessage');
-    const toastIcon = document.getElementById('toastIcon');
-
-    toastMessage.textContent = message;
-    toastIcon.className = `toast-icon ${type}`;
-
-    let iconSVG = '';
-    switch (type) {
-        case 'success':
-            iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-            </svg>`;
-            break;
-        case 'error':
-            iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="15" y1="9" x2="9" y2="15"></line>
-                <line x1="9" y1="9" x2="15" y2="15"></line>
-            </svg>`;
-            break;
-        case 'warning':
-            iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>`;
-            break;
-        default:
-            iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>`;
-    }
-
-    toastIcon.innerHTML = iconSVG;
-    toast.classList.add('active');
-
-    setTimeout(() => {
-        hideToast();
-    }, 3000);
-}
-
-function hideToast() {
-    const toast = document.getElementById('toast');
-    toast.classList.remove('active');
-}
-
-// ===========================
-// Logout
-// ===========================
-function handleLogout() {
-    const confirmLogout = confirm('Are you sure you want to logout?');
-    if (confirmLogout) {
-        showToast('Logging out...', 'info');
-        setTimeout(() => {
-            sessionStorage.clear();
-            localStorage.clear();
-            window.location.href = 'login.html';
-        }, 1000);
-    }
-}
-
-// ===========================
-// Keyboard Shortcuts
-// ===========================
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeTeamModal();
-        closeReviewModal();
-        closeCreateReviewModal();
-        closeViewPPTModal();
-        closeTeamActionsModal();
-        closeAuthorizedUsersModal();
-        closeDeleteConfirmModal();
-        closeEditUserModal();
-    }
-});
 
 // ===========================
 // Authorized Users Management
 // ===========================
-
-// Store for authorized users
-let authorizedUsers = [];
-let userToDelete = null;
-let userToEdit = null;
-
-// Initialize authorized users from localStorage
-function initAuthorizedUsers() {
-    const stored = localStorage.getItem('authorizedUsers');
-    if (stored) {
-        authorizedUsers = JSON.parse(stored);
-    } else {
-        // Add default admin (current user)
-        authorizedUsers = [
-            {
-                id: generateUniqueId(),
-                name: currentAdmin,
-                email: 'admin@university.edu',
-                password: DEFAULT_PASSWORD,
-                addedDate: new Date().toISOString(),
-                addedBy: 'System'
-            }
-        ];
-        saveAuthorizedUsers();
-    }
-    updateAuthorizedUserCount();
-}
-
-// Generate unique ID
-function generateUniqueId() {
-    return 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-}
-
-// Save to localStorage
-function saveAuthorizedUsers() {
-    localStorage.setItem('authorizedUsers', JSON.stringify(authorizedUsers));
-    updateAuthorizedUserCount();
-}
-
-// Update user count in stat card
-function updateAuthorizedUserCount() {
-    const countElement = document.getElementById('authorizedUserCount');
-    const listCountBadge = document.getElementById('emailListCount');
-
-    if (countElement) {
-        countElement.textContent = authorizedUsers.length;
-    }
-    if (listCountBadge) {
-        listCountBadge.textContent = authorizedUsers.length;
-    }
-}
-
-// Open Authorized Users Modal
 function openAuthorizedUsersModal() {
     document.getElementById('authorizedUsersModal').classList.add('active');
     document.body.style.overflow = 'hidden';
     renderAuthorizedUsersList();
 
-    // Reset form and set default password
+    // Reset form
     document.getElementById('addEmailForm').reset();
-    document.getElementById('newUserPassword').value = DEFAULT_PASSWORD;
+    document.getElementById('newUserPassword').value = 'kecSparkfund-26';
 }
 
-// Close Authorized Users Modal
 function closeAuthorizedUsersModal() {
     document.getElementById('authorizedUsersModal').classList.remove('active');
     document.body.style.overflow = '';
     document.getElementById('addEmailForm').reset();
 }
 
-// Toggle Password Visibility
-function togglePasswordVisibility(inputId, button) {
-    const input = document.getElementById(inputId);
-    const eyeOpen = button.querySelector('.eye-open');
-    const eyeClosed = button.querySelector('.eye-closed');
-
-    if (input.type === 'password') {
-        input.type = 'text';
-        eyeOpen.style.display = 'none';
-        eyeClosed.style.display = 'block';
-    } else {
-        input.type = 'password';
-        eyeOpen.style.display = 'block';
-        eyeClosed.style.display = 'none';
-    }
-}
-
-// Reset to Default Password
-function resetToDefaultPassword(inputId) {
-    const input = document.getElementById(inputId);
-    input.value = DEFAULT_PASSWORD;
-    input.type = 'password';
-
-    // Reset the toggle button icons
-    const wrapper = input.closest('.password-input-wrapper');
-    if (wrapper) {
-        const eyeOpen = wrapper.querySelector('.eye-open');
-        const eyeClosed = wrapper.querySelector('.eye-closed');
-        if (eyeOpen) eyeOpen.style.display = 'block';
-        if (eyeClosed) eyeClosed.style.display = 'none';
-    }
-
-    showToast('Password reset to default', 'success');
-}
-
-// Format date for display
-function formatUserDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-IN', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-    });
-}
-
-// Render Authorized Users List
 function renderAuthorizedUsersList(filteredUsers = null) {
     const container = document.getElementById('authorizedEmailsList');
     const emptyState = document.getElementById('emptyEmailsState');
     const users = filteredUsers || authorizedUsers;
+    const currentUser = API.getUser();
 
     if (users.length === 0) {
         container.style.display = 'none';
@@ -1457,18 +1230,14 @@ function renderAuthorizedUsersList(filteredUsers = null) {
     container.style.display = 'block';
     emptyState.style.display = 'none';
 
-    // Sort by date (newest first)
-    const sortedUsers = [...users].sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
-
-    container.innerHTML = sortedUsers.map((user, index) => {
-        const isCurrentUser = user.name === currentAdmin;
-        const userNumber = authorizedUsers.indexOf(user) + 1;
+    container.innerHTML = users.map(user => {
+        const isCurrentUser = user.id === currentUser?.id;
 
         return `
             <div class="email-item ${isCurrentUser ? 'current-user' : ''}" data-id="${user.id}">
                 <div class="email-item-left">
                     <div class="email-avatar">
-                        ${getInitials(user.name)}
+                        ${user.initials}
                     </div>
                     <div class="email-info">
                         <span class="email-name">
@@ -1477,21 +1246,8 @@ function renderAuthorizedUsersList(filteredUsers = null) {
                         </span>
                         <span class="email-address">${user.email}</span>
                         <div class="email-meta">
-                            <div class="password-display">
-                                <span class="password-label">Password:</span>
-                                <span class="password-value" id="pwd-${user.id}">••••••••</span>
-                                <button type="button" class="password-view-btn" onclick="toggleUserPasswordView('${user.id}', '${user.password}', this)">
-                                    <svg class="eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                    <svg class="eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
-                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                        <line x1="1" y1="1" x2="23" y2="23"></line>
-                                    </svg>
-                                </button>
-                            </div>
-                            <span class="added-date">Added ${formatUserDate(user.addedDate)}</span>
+                            <span class="role-badge ${user.role}">${user.role}</span>
+                            <span class="added-date">Added ${formatDate(user.created_at)}</span>
                         </div>
                     </div>
                 </div>
@@ -1517,76 +1273,52 @@ function renderAuthorizedUsersList(filteredUsers = null) {
     updateAuthorizedUserCount();
 }
 
-// Toggle password visibility in the list
-function toggleUserPasswordView(userId, password, button) {
-    const pwdElement = document.getElementById(`pwd-${userId}`);
-    const eyeOpen = button.querySelector('.eye-open');
-    const eyeClosed = button.querySelector('.eye-closed');
-
-    if (pwdElement.textContent === '••••••••') {
-        pwdElement.textContent = password;
-        eyeOpen.style.display = 'none';
-        eyeClosed.style.display = 'block';
-    } else {
-        pwdElement.textContent = '••••••••';
-        eyeOpen.style.display = 'block';
-        eyeClosed.style.display = 'none';
-    }
-}
-
-// Add new authorized user
-function addAuthorizedEmail(event) {
+async function addAuthorizedEmail(event) {
     event.preventDefault();
 
     const name = document.getElementById('newUserName').value.trim();
     const email = document.getElementById('newUserEmail').value.trim().toLowerCase();
-    const password = document.getElementById('newUserPassword').value || DEFAULT_PASSWORD;
+    const password = document.getElementById('newUserPassword').value || 'kecSparkfund-26';
 
-    // Validate required fields
     if (!name || !email) {
         showToast('Please fill in all required fields', 'error');
         return;
     }
 
-    // Check for duplicate email
-    if (authorizedUsers.some(user => user.email.toLowerCase() === email)) {
-        showToast('This email is already in the authorized list', 'error');
-        return;
-    }
-
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         showToast('Please enter a valid email address', 'error');
         return;
     }
 
-    // Add new user
-    const newUser = {
-        id: generateUniqueId(),
-        name: name,
-        email: email,
-        password: password,
-        addedDate: new Date().toISOString(),
-        addedBy: currentAdmin
-    };
+    try {
+        const response = await API.admin.addUser({
+            name,
+            email,
+            password,
+            role: 'student'
+        });
 
-    authorizedUsers.push(newUser);
-    saveAuthorizedUsers();
-    renderAuthorizedUsersList();
-
-    // Clear form and reset password to default
-    document.getElementById('addEmailForm').reset();
-    document.getElementById('newUserPassword').value = DEFAULT_PASSWORD;
-
-    showToast(`${name} has been added to authorized users`, 'success');
+        if (response.success) {
+            authorizedUsers.push(response.user);
+            renderAuthorizedUsersList();
+            updateStatistics();
+            document.getElementById('addEmailForm').reset();
+            document.getElementById('newUserPassword').value = 'kecSparkfund-26';
+            showToast(`${name} has been added to authorized users`, 'success');
+        } else {
+            showToast(response.message || 'Failed to add user', 'error');
+        }
+    } catch (error) {
+        console.error('Error adding user:', error);
+        showToast('Failed to add user', 'error');
+    }
 }
 
-// Search authorized emails
 function searchAuthorizedEmails() {
     const searchTerm = document.getElementById('searchEmails').value.toLowerCase();
 
-    let filtered = authorizedUsers.filter(user => {
+    const filtered = authorizedUsers.filter(user => {
         return user.name.toLowerCase().includes(searchTerm) ||
             user.email.toLowerCase().includes(searchTerm);
     });
@@ -1594,14 +1326,12 @@ function searchAuthorizedEmails() {
     renderAuthorizedUsersList(filtered);
 }
 
-// Open Edit User Modal
 function openEditUserModal(userId) {
     const user = authorizedUsers.find(u => u.id === userId);
     if (!user) return;
 
     userToEdit = user;
 
-    // Populate form
     document.getElementById('editUserId').value = user.id;
     document.getElementById('editUserName').value = user.name;
     document.getElementById('editUserEmail').value = user.email;
@@ -1611,15 +1341,13 @@ function openEditUserModal(userId) {
     document.getElementById('editUserModal').classList.add('active');
 }
 
-// Close Edit User Modal
 function closeEditUserModal() {
     document.getElementById('editUserModal').classList.remove('active');
     userToEdit = null;
     document.getElementById('editUserForm').reset();
 }
 
-// Save Edited User
-function saveEditedUser(event) {
+async function saveEditedUser(event) {
     event.preventDefault();
 
     const userId = document.getElementById('editUserId').value;
@@ -1632,47 +1360,47 @@ function saveEditedUser(event) {
         return;
     }
 
-    // Check for duplicate email (excluding current user)
-    if (authorizedUsers.some(user => user.email.toLowerCase() === email && user.id !== userId)) {
-        showToast('This email is already in use by another user', 'error');
-        return;
+    const updateData = { name, email };
+    if (password) {
+        updateData.password = password;
     }
 
-    // Find and update user
-    const userIndex = authorizedUsers.findIndex(u => u.id === userId);
-    if (userIndex >= 0) {
-        authorizedUsers[userIndex] = {
-            ...authorizedUsers[userIndex],
-            name: name,
-            email: email,
-            password: password || authorizedUsers[userIndex].password // Keep old password if empty
-        };
+    try {
+        const response = await API.admin.updateUser(userId, updateData);
 
-        saveAuthorizedUsers();
-        renderAuthorizedUsersList();
-        closeEditUserModal();
-        showToast('User updated successfully', 'success');
+        if (response.success) {
+            const index = authorizedUsers.findIndex(u => u.id === userId);
+            if (index >= 0) {
+                authorizedUsers[index] = response.user;
+            }
+            renderAuthorizedUsersList();
+            closeEditUserModal();
+            showToast('User updated successfully', 'success');
+        } else {
+            showToast(response.message || 'Failed to update user', 'error');
+        }
+    } catch (error) {
+        console.error('Error updating user:', error);
+        showToast('Failed to update user', 'error');
     }
 }
 
-// Prompt delete confirmation
 function promptDeleteUser(userId) {
     const user = authorizedUsers.find(u => u.id === userId);
     if (!user) return;
 
-    // Prevent deleting yourself
-    if (user.name === currentAdmin) {
+    const currentUser = API.getUser();
+    if (user.id === currentUser?.id) {
         showToast('You cannot remove yourself from the system', 'error');
         return;
     }
 
     userToDelete = user;
 
-    // Populate delete confirmation modal
     document.getElementById('userToDeleteInfo').innerHTML = `
         <div class="delete-user-preview">
             <div class="email-avatar">
-                ${getInitials(user.name)}
+                ${user.initials}
             </div>
             <div class="delete-user-details">
                 <span class="delete-user-name">${user.name}</span>
@@ -1684,45 +1412,172 @@ function promptDeleteUser(userId) {
     document.getElementById('deleteUserConfirmModal').classList.add('active');
 }
 
-// Close delete confirmation modal
 function closeDeleteConfirmModal() {
     document.getElementById('deleteUserConfirmModal').classList.remove('active');
     userToDelete = null;
 }
 
-// Confirm delete user
-function confirmDeleteUser() {
+async function confirmDeleteUser() {
     if (!userToDelete) return;
 
     const userName = userToDelete.name;
+    const userId = userToDelete.id;
 
-    authorizedUsers = authorizedUsers.filter(u => u.id !== userToDelete.id);
-    saveAuthorizedUsers();
-    renderAuthorizedUsersList();
+    try {
+        const response = await API.admin.deleteUser(userId);
 
-    showToast(`${userName} has been removed from authorized users`, 'success');
-
-    closeDeleteConfirmModal();
-}
-
-// Check if email is authorized (use this during login)
-function isEmailAuthorized(email) {
-    return authorizedUsers.some(user => user.email.toLowerCase() === email.toLowerCase());
-}
-
-// Validate login credentials
-function validateLoginCredentials(email, password) {
-    const user = authorizedUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
-    if (!user) {
-        return { success: false, message: 'Email not authorized' };
+        if (response.success) {
+            authorizedUsers = authorizedUsers.filter(u => u.id !== userId);
+            renderAuthorizedUsersList();
+            updateStatistics();
+            showToast(`${userName} has been removed from authorized users`, 'success');
+            closeDeleteConfirmModal();
+        } else {
+            showToast(response.message || 'Failed to delete user', 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting user:', error);
+        showToast('Failed to delete user', 'error');
     }
-    if (user.password !== password) {
-        return { success: false, message: 'Invalid password' };
-    }
-    return { success: true, user: user };
 }
 
-// Get user details by email
-function getAuthorizedUserByEmail(email) {
-    return authorizedUsers.find(user => user.email.toLowerCase() === email.toLowerCase());
+function togglePasswordVisibility(inputId, button) {
+    const input = document.getElementById(inputId);
+    const eyeOpen = button.querySelector('.eye-open');
+    const eyeClosed = button.querySelector('.eye-closed');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.style.display = 'none';
+        eyeClosed.style.display = 'block';
+    } else {
+        input.type = 'password';
+        eyeOpen.style.display = 'block';
+        eyeClosed.style.display = 'none';
+    }
+}
+
+function resetToDefaultPassword(inputId) {
+    const input = document.getElementById(inputId);
+    input.value = 'kecSparkfund-26';
+    input.type = 'password';
+
+    const wrapper = input.closest('.password-input-wrapper');
+    if (wrapper) {
+        const eyeOpen = wrapper.querySelector('.eye-open');
+        const eyeClosed = wrapper.querySelector('.eye-closed');
+        if (eyeOpen) eyeOpen.style.display = 'block';
+        if (eyeClosed) eyeClosed.style.display = 'none';
+    }
+
+    showToast('Password reset to default', 'success');
+}
+
+// ===========================
+// Utility Functions
+// ===========================
+function getInitials(name) {
+    if (!name) return '??';
+    return name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+function formatDateTime(dateTimeStr) {
+    if (!dateTimeStr) return '-';
+    const date = new Date(dateTimeStr);
+    return date.toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+// ===========================
+// Loading State
+// ===========================
+function showLoading(show) {
+    // You can add a loading overlay if needed
+    const body = document.body;
+    if (show) {
+        body.style.cursor = 'wait';
+    } else {
+        body.style.cursor = 'default';
+    }
+}
+
+// ===========================
+// Toast Notification
+// ===========================
+function showToast(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+    const toastIcon = document.getElementById('toastIcon');
+
+    if (!toast || !toastMessage || !toastIcon) return;
+
+    toastMessage.textContent = message;
+    toastIcon.className = `toast-icon ${type}`;
+
+    const icons = {
+        success: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>`,
+        error: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>`,
+        info: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>`
+    };
+
+    if (toastIcon) {
+        toastIcon.innerHTML = icons[type] || icons.info;
+    }
+
+    if (toast) {
+        toast.classList.add('show');
+
+        // Auto hide
+        setTimeout(() => {
+            hideToast();
+        }, 3000);
+    }
+}
+
+function hideToast() {
+    const toast = document.getElementById('toast');
+    if (toast) {
+        toast.classList.remove('show');
+    }
+}
+
+// ===========================
+// Logout Handler
+// ===========================
+async function handleLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+        try {
+            await API.auth.logout();
+        } catch (error) {
+            console.error('Logout error:', error);
+            API.clearAuth();
+        }
+        window.location.href = '../Login/login.html';
+    }
 }

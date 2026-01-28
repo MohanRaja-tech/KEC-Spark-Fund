@@ -156,6 +156,26 @@ body {
 }
 
 /* ===========================
+   Spinner & Loading Styles
+   =========================== */
+.spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.6s linear infinite;
+}
+
+/* ===========================
+   Utility Classes
+   =========================== */
+.hidden {
+    display: none !important;
+}
+
+/* ===========================
    Header Styles
    =========================== */
 .header {
@@ -858,6 +878,118 @@ body {
     padding: var(--spacing-xs) var(--spacing-md);
     background: var(--border-light);
     border-radius: var(--radius-full);
+}
+
+/* ===========================
+   Google Drive Link Zone
+   =========================== */
+.drive-link-zone {
+    padding: var(--spacing-2xl);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, var(--bg-lighter), var(--white));
+    transition: var(--transition);
+}
+
+.drive-link-zone:hover {
+    border-color: var(--primary-color);
+    background: var(--bg-light);
+}
+
+.drive-link-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.drive-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--bg-light), var(--white));
+    border: 2px solid var(--primary-color);
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    transition: var(--transition);
+}
+
+.drive-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.drive-link-zone:hover .drive-icon {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-primary);
+}
+
+.drive-link-input {
+    width: 100%;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    font-size: 0.9375rem;
+    font-family: inherit;
+    transition: var(--transition);
+    background: var(--white);
+}
+
+.drive-link-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--bg-light);
+}
+
+.drive-link-input::placeholder {
+    color: var(--text-lighter);
+}
+
+.drive-instructions {
+    width: 100%;
+    padding: var(--spacing-lg);
+    background: var(--info-light);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--info);
+}
+
+.drive-instructions p {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: var(--spacing-sm);
+}
+
+.drive-instructions ol {
+    margin-left: var(--spacing-lg);
+    font-size: 0.875rem;
+    color: var(--text-medium);
+    line-height: 1.6;
+}
+
+.drive-instructions li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.btn-drive-submit {
+    width: 100%;
+    padding: var(--spacing-md);
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+}
+
+.btn-drive-submit svg {
+    width: 18px;
+    height: 18px;
 }
 
 /* File Preview */
