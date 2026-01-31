@@ -22,10 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
         redirectToDashboard();
         return;
     }
-    
+
     // Load remembered email
     loadRememberedEmail();
-    
+
     // Setup event listeners
     setupEventListeners();
 });
@@ -36,12 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
 function setupEventListeners() {
     // Form submission
     loginForm.addEventListener('submit', handleLogin);
-    
+
     // Password toggle
     if (togglePasswordBtn) {
         togglePasswordBtn.addEventListener('click', togglePasswordVisibility);
     }
-    
+
     // Enter key on inputs
     emailInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
@@ -49,7 +49,7 @@ function setupEventListeners() {
             passwordInput.focus();
         }
     });
-    
+
     passwordInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -63,23 +63,23 @@ function setupEventListeners() {
 // ===========================
 async function handleLogin(event) {
     event.preventDefault();
-    
+
     const email = emailInput.value.trim();
     const password = passwordInput.value;
-    
+
     // Validation
     if (!email) {
         showError('Please enter your email address');
         emailInput.focus();
         return;
     }
-    
+
     if (!password) {
         showError('Please enter your password');
         passwordInput.focus();
         return;
     }
-    
+
     // Email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -87,14 +87,14 @@ async function handleLogin(event) {
         emailInput.focus();
         return;
     }
-    
+
     // Show loading state
     setLoadingState(true);
-    
+
     try {
         // Call API
         const response = await API.auth.login(email, password);
-        
+
         if (response.success) {
             // Remember email if checked
             if (rememberMeCheckbox && rememberMeCheckbox.checked) {
@@ -102,18 +102,18 @@ async function handleLogin(event) {
             } else {
                 localStorage.removeItem('sparkfund_remembered_email');
             }
-            
+
             showSuccess('Login successful! Redirecting...');
-            
+
             // Redirect after short delay
             setTimeout(() => {
                 redirectToDashboard();
             }, 1000);
-            
+
         } else {
             showError(response.message || 'Login failed. Please try again.');
         }
-        
+
     } catch (error) {
         console.error('Login error:', error);
         showError('An error occurred. Please try again.');
@@ -127,9 +127,11 @@ async function handleLogin(event) {
 // ===========================
 function redirectToDashboard() {
     const user = API.getUser();
-    
+
     if (user && user.role === 'admin') {
         window.location.href = '../Admin/admin_dashboard.html';
+    } else if (user && ['faculty', 'hod', 'reviewer'].includes(user.role)) {
+        window.location.href = '../Faculty/faculty_dashboard.html';
     } else {
         window.location.href = '../User/user.html';
     }
@@ -140,7 +142,7 @@ function redirectToDashboard() {
 // ===========================
 function togglePasswordVisibility() {
     const icon = togglePasswordBtn.querySelector('i');
-    
+
     if (passwordInput.type === 'password') {
         passwordInput.type = 'text';
         icon.classList.remove('fa-eye');
@@ -195,7 +197,7 @@ function showNotification(message, type = 'info') {
     if (existingNotification) {
         existingNotification.remove();
     }
-    
+
     // Create notification element
     const notification = document.createElement('div');
     notification.className = `login-notification login-notification-${type}`;
@@ -205,7 +207,7 @@ function showNotification(message, type = 'info') {
         </div>
         <span class="notification-message">${message}</span>
     `;
-    
+
     // Add styles
     notification.style.cssText = `
         position: fixed;
@@ -226,7 +228,7 @@ function showNotification(message, type = 'info') {
         font-size: 0.95rem;
         font-weight: 500;
     `;
-    
+
     // Add animation keyframes
     if (!document.querySelector('#login-notification-styles')) {
         const style = document.createElement('style');
@@ -255,9 +257,9 @@ function showNotification(message, type = 'info') {
         `;
         document.head.appendChild(style);
     }
-    
+
     document.body.appendChild(notification);
-    
+
     // Auto remove after 4 seconds
     setTimeout(() => {
         notification.style.animation = 'slideUp 0.3s ease-out forwards';

@@ -205,32 +205,27 @@ function renderReviewsList() {
         return `
             <div class="review-item">
                 <div class="review-item-header">
-                    <h4 class="review-item-name">${review.name}</h4>
-                    <span class="review-item-date">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        ${formatDate(review.date)}
-                    </span>
-                </div>
-                ${review.description ? `<p class="review-item-description">${review.description}</p>` : ''}
-                <div class="review-item-actions">
-                    <span class="review-item-badge">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                        </svg>
-                        ${teamsReviewed}/${totalTeamsWithPPT} Reviewed
-                    </span>
-                    <button class="btn btn-secondary btn-sm" onclick="deleteReview('${review.id}')" title="Delete Review">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        </svg>
-                    </button>
+                    <div class="review-item-main">
+                        <h4 class="review-item-name">${review.name}</h4>
+                        ${review.description ? `<p class="review-item-description">${review.description}</p>` : ''}
+                    </div>
+                    <div class="review-item-meta">
+                        <span class="review-item-date">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            ${formatDate(review.date)}
+                        </span>
+                        <button class="review-delete-btn" onclick="deleteReview('${review.id}')" title="Delete Review">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -284,7 +279,6 @@ async function handleCreateReview(event) {
 
     const name = document.getElementById('reviewName').value.trim();
     const date = document.getElementById('reviewDate').value;
-    const description = document.getElementById('reviewDescription').value.trim();
 
     if (!name || !date) {
         showToast('Please fill in all required fields', 'error');
@@ -294,8 +288,7 @@ async function handleCreateReview(event) {
     try {
         const response = await API.reviews.create({
             name,
-            date,
-            description
+            date
         });
 
         if (response.success) {
@@ -407,16 +400,6 @@ function createTeamCard(team, teamNumber) {
                         </div>
                         <div class="info-value">${team.mentor.name}</div>
                     </div>
-                    <div class="info-row">
-                        <div class="info-label">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                <polyline points="22,6 12,13 2,6"></polyline>
-                            </svg>
-                            Mentor Email
-                        </div>
-                        <div class="info-value">${team.mentor.email || '-'}</div>
-                    </div>
                 </div>
             </div>
             <div class="team-card-footer">
@@ -482,9 +465,8 @@ function closeTeamActionsModal() {
     currentActionTeamId = null;
 }
 
-function populateReviewButtons(team) {
+async function populateReviewButtons(team) {
     const container = document.getElementById('teamActionsReviews');
-    const hasSubmission = team.has_submission;
 
     if (reviews.length === 0) {
         container.innerHTML = `
@@ -498,25 +480,48 @@ function populateReviewButtons(team) {
         return;
     }
 
-    container.innerHTML = reviews.map(review => {
+    // Show loading state
+    container.innerHTML = '<div class="loading-text">Checking submission status...</div>';
+
+    // Check submission status for each review
+    const reviewButtons = await Promise.all(reviews.map(async review => {
+        // Check if team has submission uploaded AFTER this review was created
+        let hasSubmissionForReview = false;
+        try {
+            const response = await API.submissions.getForReview(team.id, review.id);
+            hasSubmissionForReview = response.success && response.has_submission;
+        } catch (error) {
+            console.error('Error checking submission for review:', error);
+            // Fallback to general check if API fails
+            hasSubmissionForReview = team.has_submission;
+        }
+
+        const statusClass = hasSubmissionForReview ? '' : 'no-submission';
+        const statusBadge = hasSubmissionForReview
+            ? '<span class="submission-status submitted">✓</span>'
+            : '<span class="submission-status pending">No PPT</span>';
+
         return `
-            <button class="btn-review-num"
+            <button class="btn-review-num ${statusClass}"
                     onclick="openReviewForTeam('${team.id}', '${review.id}')"
-                    ${!hasSubmission ? 'disabled' : ''}>
+                    ${!hasSubmissionForReview ? 'disabled' : ''}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                 </svg>
                 ${review.name}
+                ${statusBadge}
             </button>
         `;
-    }).join('');
+    }));
+
+    container.innerHTML = reviewButtons.join('');
 }
 
 function viewPPTFromActions() {
     console.log('=== VIEW PPT CLICKED ==='); // DEBUG
     console.log('currentActionTeamId:', currentActionTeamId); // DEBUG
-    
+
     if (currentActionTeamId) {
         // Save the team ID before closing modal (which sets it to null)
         const teamId = currentActionTeamId;
@@ -551,7 +556,6 @@ function viewTeamDetails(teamId) {
 
     document.getElementById('modalMentorName').textContent = team.mentor.name;
     document.getElementById('mentorInitials').textContent = getInitials(team.mentor.name);
-    document.getElementById('modalMentorEmail').textContent = team.mentor.email || '-';
     document.getElementById('modalMentorPhone').textContent = team.mentor.phone || '-';
 
     const membersContainer = document.getElementById('modalMembers');
@@ -587,12 +591,12 @@ async function viewPPT(teamId) {
     console.log('viewPPT called for team:', teamId); // DEBUG
     const team = teams.find(t => t.id === teamId);
     console.log('Found team:', team); // DEBUG
-    
+
     if (!team) {
         showToast('Team not found', 'error');
         return;
     }
-    
+
     // Remove the has_submission check - let's try to fetch anyway
     console.log('Team has_submission status:', team.has_submission); // DEBUG
 
@@ -613,11 +617,11 @@ async function viewPPT(teamId) {
             // Check if it's a Drive link submission
             if (latestSubmission.submission_type === 'drive_link' && latestSubmission.drive_link) {
                 console.log('Detected drive link submission'); // DEBUG
-                
+
                 // Convert Drive link to preview/view mode
                 let viewUrl = latestSubmission.drive_link;
                 console.log('Original URL:', viewUrl); // DEBUG
-                
+
                 // For Google Slides: convert /edit to /preview
                 if (viewUrl.includes('/presentation/d/')) {
                     viewUrl = viewUrl.replace('/edit', '/preview');
@@ -631,9 +635,9 @@ async function viewPPT(teamId) {
                     }
                     console.log('Converted Google Drive file URL'); // DEBUG
                 }
-                
+
                 console.log('Final preview URL:', viewUrl); // DEBUG
-                
+
                 // Use anchor click method which is more reliable than window.open
                 const link = document.createElement('a');
                 link.href = viewUrl;
@@ -642,7 +646,7 @@ async function viewPPT(teamId) {
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                
+
                 showToast(`Opening presentation for ${team.team_name}`, 'success');
                 return;
             } else {
@@ -712,12 +716,12 @@ function showDriveLinkModal(url, teamName) {
         `;
         document.body.appendChild(modal);
     }
-    
+
     // Update title and link
     document.getElementById('driveLinkModalTitle').textContent = `${teamName} - Presentation`;
     const linkElement = document.getElementById('driveLinkUrl');
     linkElement.href = url;
-    
+
     // Show the modal
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -742,7 +746,7 @@ async function downloadPPT() {
 
         if (response.success && response.submissions.length > 0) {
             const submission = response.submissions[0];
-            
+
             // Handle Drive link submissions
             if (submission.submission_type === 'drive_link' && submission.drive_link) {
                 // Open the Drive link in a new tab (user can download from there)
@@ -750,7 +754,7 @@ async function downloadPPT() {
                 showToast('Opening Google Drive link...', 'info');
                 return;
             }
-            
+
             // Handle file upload submissions
             const downloadUrl = API.submissions.getDownloadUrl(submission.id);
 
@@ -823,7 +827,6 @@ async function openReviewForTeam(teamId, reviewId) {
         const subResponse = await API.submissions.getByTeam(teamId);
         if (subResponse.success && subResponse.submissions.length > 0) {
             const submission = subResponse.submissions[0];
-            document.getElementById('reviewPPTName').textContent = submission.file_name;
             document.getElementById('reviewSubmitTime').textContent = formatDateTime(submission.uploaded_at);
         }
     } catch (error) {
@@ -833,11 +836,24 @@ async function openReviewForTeam(teamId, reviewId) {
     // Load comments for this review
     await loadReviewComments(reviewId, teamId);
 
+    // Load consolidated report if it exists
+    await loadConsolidatedReport(reviewId, teamId);
+
     // Reset form
     hideSubmittedReview();
-    showReviewForm();
     clearReviewForm();
     resetHistoryToggle();
+
+    // Check if current user is admin - hide the review form for admin
+    const user = API.getUser();
+    if (user && user.role === 'admin') {
+        // Admin should NOT add individual comments, only consolidated report
+        hideReviewForm();
+        // Hide the "Your Submitted Review" and "Previous Reviews" sections as well
+        document.getElementById('yourSubmittedReviewSection').style.display = 'none';
+    } else {
+        showReviewForm();
+    }
 
     // Open the modal
     document.getElementById('reviewModal').classList.add('active');
@@ -861,6 +877,8 @@ async function loadReviewComments(reviewId, teamId) {
             const comments = response.comments;
             const user = API.getUser();
 
+            console.log('Loaded review comments:', comments); // Debug
+
             // Find current user's comment
             const myComment = comments.find(c => c.user_id === user.id);
 
@@ -869,8 +887,8 @@ async function loadReviewComments(reviewId, teamId) {
                 hideReviewForm();
             }
 
-            // Render other comments
-            renderPreviousReviews(comments.filter(c => c.user_id !== user.id));
+            // Render ALL faculty comments (including your own)
+            renderPreviousReviews(comments);
         }
     } catch (error) {
         console.error('Error loading comments:', error);
@@ -953,7 +971,7 @@ function showReviewForm() {
         document.getElementById('submitBtnText').textContent = 'Update Review';
     } else {
         document.getElementById('reviewFormTitle').textContent = 'Add Your Review';
-        document.getElementById('submitBtnText').textContent = 'Submit Review';
+        document.getElementById('submitBtnText').textContent = 'Add Comments';
     }
 }
 
@@ -996,6 +1014,8 @@ function renderPreviousReviews(comments) {
     const container = document.getElementById('previousReviewsContainer');
     const countBadge = document.getElementById('reviewCountBadge');
 
+    console.log('Rendering previous reviews, count:', comments.length); // Debug
+
     if (!comments || comments.length === 0) {
         section.style.display = 'none';
         return;
@@ -1004,24 +1024,49 @@ function renderPreviousReviews(comments) {
     section.style.display = 'block';
     countBadge.textContent = `${comments.length} review${comments.length > 1 ? 's' : ''}`;
 
-    container.innerHTML = comments.map(review => `
-        <div class="previous-review-card">
-            <div class="previous-review-header">
-                <div class="reviewer-info">
-                    <div class="reviewer-avatar">
-                        ${review.reviewer_initials}
+    const user = API.getUser();
+
+    container.innerHTML = comments.map(review => {
+        const isCurrentUser = review.user_id === user.id;
+
+        return `
+            <div class="previous-review-card ${isCurrentUser ? 'current-user-review' : ''}">
+                <div class="previous-review-header">
+                    <div class="reviewer-info">
+                        <div class="reviewer-avatar">
+                            ${review.reviewer_initials}
+                        </div>
+                        <div class="reviewer-details">
+                            <span class="reviewer-name">
+                                ${review.reviewer_name}
+                                ${isCurrentUser ? '<span class="you-badge-small">YOU</span>' : ''}
+                            </span>
+                            <span class="review-timestamp">${formatDateTime(review.reviewed_at)}</span>
+                        </div>
                     </div>
-                    <div class="reviewer-details">
-                        <span class="reviewer-name">${review.reviewer_name}</span>
-                        <span class="review-timestamp">${formatDateTime(review.reviewed_at)}</span>
-                    </div>
+                    ${isCurrentUser ? `
+                        <div class="review-actions-mini">
+                            <button class="btn-icon-mini" onclick="editMyReview()" title="Edit">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button class="btn-icon-mini btn-danger" onclick="deleteMyReview('${review.id}')" title="Delete">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="previous-review-content">
+                    <div class="review-feedback-text">${review.feedback}</div>
                 </div>
             </div>
-            <div class="previous-review-content">
-                <div class="review-feedback-text">${review.feedback}</div>
-            </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // ===========================
@@ -1118,6 +1163,161 @@ async function submitReview() {
 // ===========================
 // Consolidated Report
 // ===========================
+async function loadConsolidatedReport(reviewId, teamId) {
+    try {
+        const response = await API.reviews.getConsolidatedReport(reviewId, teamId);
+
+        if (response.success && response.report) {
+            // Populate the form with existing report (for editing)
+            const feedbackTextarea = document.getElementById('consolidatedFeedback');
+            const publishCheckbox = document.getElementById('publishToTeam');
+            const publishedBadge = document.getElementById('publishedBadge');
+
+            if (feedbackTextarea) feedbackTextarea.value = response.report.content || '';
+            if (publishCheckbox) publishCheckbox.checked = response.report.is_published || false;
+            if (publishedBadge) publishedBadge.style.display = response.report.is_published ? 'inline-block' : 'none';
+
+            // Display the consolidated feedback in the viewing section
+            displayConsolidatedFeedback(response.report);
+        } else {
+            // Clear the form for new report
+            const feedbackTextarea = document.getElementById('consolidatedFeedback');
+            const publishCheckbox = document.getElementById('publishToTeam');
+            const publishedBadge = document.getElementById('publishedBadge');
+
+            if (feedbackTextarea) feedbackTextarea.value = '';
+            if (publishCheckbox) publishCheckbox.checked = false;
+            if (publishedBadge) publishedBadge.style.display = 'none';
+
+            // Hide the viewing section
+            displayConsolidatedFeedback(null);
+        }
+    } catch (error) {
+        console.error('Error loading consolidated report:', error);
+        // Clear the form on error
+        const feedbackTextarea = document.getElementById('consolidatedFeedback');
+        const publishCheckbox = document.getElementById('publishToTeam');
+        if (feedbackTextarea) feedbackTextarea.value = '';
+        if (publishCheckbox) publishCheckbox.checked = false;
+        displayConsolidatedFeedback(null);
+    }
+}
+
+function displayConsolidatedFeedback(report) {
+    const noFeedbackMsg = document.getElementById('noConsolidatedFeedback');
+    const feedbackContent = document.getElementById('consolidatedFeedbackContent');
+    const reportForm = document.querySelector('.consolidated-report-form');
+
+    if (!report || !report.content) {
+        // Show "no feedback" message and show the form
+        if (noFeedbackMsg) noFeedbackMsg.style.display = 'block';
+        if (feedbackContent) feedbackContent.style.display = 'none';
+        if (reportForm) reportForm.style.display = 'block';
+    } else {
+        // Show the feedback content with edit/delete buttons, hide the form
+        if (noFeedbackMsg) noFeedbackMsg.style.display = 'none';
+        if (reportForm) reportForm.style.display = 'none';
+        if (feedbackContent) {
+            feedbackContent.style.display = 'block';
+            feedbackContent.innerHTML = `
+                <div class="consolidated-feedback-display">
+                    <div class="consolidated-header">
+                        <div class="feedback-meta">
+                            <span class="feedback-author">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                By ${report.updated_by || 'Admin'}
+                            </span>
+                            <span class="feedback-date">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                ${formatDateTime(report.updated_at)}
+                            </span>
+                        </div>
+                        <div class="consolidated-actions">
+                            <button class="btn-icon btn-edit-report" onclick="editConsolidatedReport()" title="Edit Report">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button class="btn-icon btn-delete-report" onclick="deleteConsolidatedReport()" title="Delete Report">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="consolidated-text">${report.content.replace(/\n/g, '<br>')}</p>
+                    ${report.is_published ? `
+                        <div class="published-indicator">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Published to team
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+    }
+}
+
+function editConsolidatedReport() {
+    // Show the form for editing
+    const reportForm = document.querySelector('.consolidated-report-form');
+    const feedbackContent = document.getElementById('consolidatedFeedbackContent');
+
+    if (reportForm) reportForm.style.display = 'block';
+    if (feedbackContent) feedbackContent.style.display = 'none';
+
+    // Focus on the textarea
+    const textarea = document.getElementById('consolidatedFeedback');
+    if (textarea) textarea.focus();
+}
+
+async function deleteConsolidatedReport() {
+    if (!confirm('Are you sure you want to delete this consolidated report?')) {
+        return;
+    }
+
+    if (!currentReviewId || !currentReviewTeamId) {
+        showToast('Error: Review context not found.', 'error');
+        return;
+    }
+
+    try {
+        const response = await API.reviews.deleteConsolidatedReport(currentReviewId, currentReviewTeamId);
+
+        if (response.success) {
+            showToast('Consolidated report deleted successfully', 'success');
+
+            // Clear the form and show it for new entry
+            const feedbackTextarea = document.getElementById('consolidatedFeedback');
+            const publishCheckbox = document.getElementById('publishToTeam');
+            const reportForm = document.querySelector('.consolidated-report-form');
+            const feedbackContent = document.getElementById('consolidatedFeedbackContent');
+            const noFeedbackMsg = document.getElementById('noConsolidatedFeedback');
+
+            if (feedbackTextarea) feedbackTextarea.value = '';
+            if (publishCheckbox) publishCheckbox.checked = false;
+            if (reportForm) reportForm.style.display = 'block';
+            if (feedbackContent) feedbackContent.style.display = 'none';
+            if (noFeedbackMsg) noFeedbackMsg.style.display = 'block';
+        } else {
+            showToast(response.message || 'Failed to delete report', 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting consolidated report:', error);
+        showToast('Failed to delete report', 'error');
+    }
+}
+
 async function saveConsolidatedReport() {
     const feedback = document.getElementById('consolidatedFeedback').value.trim();
     const publish = document.getElementById('publishToTeam').checked;
@@ -1136,7 +1336,7 @@ async function saveConsolidatedReport() {
 
     try {
         console.log('Saving consolidated report:', { reviewId: currentReviewId, teamId: currentReviewTeamId, content: feedback, is_published: publish });
-        
+
         const response = await API.reviews.saveConsolidatedReport(currentReviewId, currentReviewTeamId, {
             content: feedback,
             is_published: publish
@@ -1145,11 +1345,21 @@ async function saveConsolidatedReport() {
         console.log('Save report response:', response);
 
         if (response.success) {
-            showToast('Consolidated report saved successfully!', 'success');
-
+            // If faculty chose to publish, show "comment added" and close the review card
             if (publish) {
+                showToast('Comment added', 'success');
+
                 const badge = document.getElementById('publishedBadge');
                 if (badge) badge.style.display = 'inline-block';
+
+                // Close the team review modal/card after publishing to team
+                closeReviewModal();
+            } else {
+                // Normal save without publishing
+                showToast('Consolidated report saved successfully!', 'success');
+
+                // Reload the consolidated report to show the updated version (only if modal stays open)
+                await loadConsolidatedReport(currentReviewId, currentReviewTeamId);
             }
         } else {
             showToast(response.message || 'Failed to save report', 'error');
@@ -1279,6 +1489,7 @@ async function addAuthorizedEmail(event) {
     const name = document.getElementById('newUserName').value.trim();
     const email = document.getElementById('newUserEmail').value.trim().toLowerCase();
     const password = document.getElementById('newUserPassword').value || 'kecSparkfund-26';
+    const role = document.getElementById('newUserRole').value || 'faculty';
 
     if (!name || !email) {
         showToast('Please fill in all required fields', 'error');
@@ -1296,7 +1507,7 @@ async function addAuthorizedEmail(event) {
             name,
             email,
             password,
-            role: 'student'
+            role: role
         });
 
         if (response.success) {
@@ -1551,7 +1762,7 @@ function showToast(message, type = 'info') {
     }
 
     if (toast) {
-        toast.classList.add('show');
+        toast.classList.add('active');
 
         // Auto hide
         setTimeout(() => {
@@ -1563,7 +1774,7 @@ function showToast(message, type = 'info') {
 function hideToast() {
     const toast = document.getElementById('toast');
     if (toast) {
-        toast.classList.remove('show');
+        toast.classList.remove('active');
     }
 }
 

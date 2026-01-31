@@ -207,7 +207,7 @@ def upload_submission():
 @jwt_required()
 
 def download_submission(submission_id):
-    """Download a submission file"""
+    """Download a submission file or get drive link"""
     try:
         submission = SubmissionModel.find_by_id(submission_id)
         
@@ -222,7 +222,24 @@ def download_submission(submission_id):
         # This is partially covered by @faculty_required, but if teams can download their own,
         # additional check for team leader is needed.
         
+        # Check if this is a Google Drive link submission
+        if submission.get('submission_type') == 'drive_link':
+            # Return the drive link for the frontend to open
+            return jsonify({
+                'success': True,
+                'type': 'drive_link',
+                'drive_link': submission.get('drive_link'),
+                'message': 'Google Drive link'
+            }), 200
+        
+        # For file uploads, send the file
         upload_folder = current_app.config['UPLOAD_FOLDER']
+        
+        if not submission.get('file_path'):
+            return jsonify({
+                'success': False,
+                'message': 'File not found for this submission'
+            }), 404
         
         return send_from_directory(
             upload_folder,

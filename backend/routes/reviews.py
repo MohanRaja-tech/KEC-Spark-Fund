@@ -5,6 +5,7 @@ Review management routes
 
 from flask import request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from bson import ObjectId
 from models.review import ReviewModel, ReviewCommentModel, ConsolidatedReportModel
 from models.team import TeamModel
 from models.user import UserModel
@@ -369,6 +370,81 @@ def get_consolidated_report(review_id, team_id):
         return jsonify({
             'success': False,
             'message': 'Failed to fetch report.'
+        }), 500
+
+
+@reviews_bp.route('/teams/<team_id>/published-feedback', methods=['GET'])
+@jwt_required()
+def get_published_feedback_for_team(team_id):
+    """Get all published consolidated feedback for a team (accessible by team members)"""
+    try:
+        # Get all consolidated reports for this team that are published
+        collection = ConsolidatedReportModel.get_collection()
+        
+        if isinstance(team_id, str):
+            team_id_obj = ObjectId(team_id)
+        else:
+            team_id_obj = team_id
+        
+        # Find all published reports for this team
+        reports = list(collection.find({
+            'team_id': team_id_obj,
+            'is_published': True
+        }).sort('updated_at', -1))
+        
+        # Enrich with review info
+        result = []
+        for report in reports:
+            review = ReviewModel.find_by_id(report['review_id'])
+            result.append({
+                'id': str(report['_id']),
+                'review_id': str(report['review_id']),
+                'review_name': review['name'] if review else 'Unknown Review',
+                'team_id': str(report['team_id']),
+                'content': report['content'],
+                'updated_by': report.get('updated_by'),
+                'updated_at': report['updated_at'].isoformat() if report.get('updated_at') else None
+            })
+        
+        return jsonify({
+            'success': True,
+            'feedback': result,
+            'total': len(result)
+        }), 200
+        
+    except Exception as e:
+        current_app.logger.error(f"Failed to fetch published feedback: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': 'Failed to fetch feedback.'
+        }), 500
+
+
+@reviews_bp.route('/public/list', methods=['GET'])
+@jwt_required()
+def get_public_reviews_list():
+    """Get public list of reviews (accessible by all authenticated users including team members)"""
+    try:
+        reviews = ReviewModel.get_all_reviews()
+        
+        # Return only basic info (name, id, created_at) - no sensitive data
+        public_reviews = [{
+            'id': str(review['_id']),
+            'name': review['name'],
+            'created_at': review['created_at'].isoformat() if review.get('created_at') else None
+        } for review in reviews]
+        
+        return jsonify({
+            'success': True,
+            'reviews': public_reviews,
+            'total': len(public_reviews)
+        }), 200
+        
+    except Exception as e:
+        current_app.logger.error(f"Failed to fetch public reviews list: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': 'Failed to fetch reviews list.'
         }), 500
 
 

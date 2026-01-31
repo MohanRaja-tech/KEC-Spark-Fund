@@ -548,6 +548,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: var(--spacing-md);
     margin-bottom: var(--spacing-sm);
 }
 
@@ -557,12 +558,26 @@ body {
     color: var(--text-dark);
 }
 
+.review-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
 .review-item-date {
     font-size: 0.75rem;
     color: var(--text-light);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: var(--spacing-xs);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: rgba(148, 163, 184, 0.12);
+    backdrop-filter: blur(6px);
+}
+
+.review-item-date svg {
+    opacity: 0.75;
 }
 
 .review-item-description {
@@ -575,11 +590,45 @@ body {
     overflow: hidden;
 }
 
+.review-item-meta {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xs);
+}
+
 .review-item-actions {
     display: flex;
     gap: var(--spacing-sm);
     align-items: center;
     justify-content: space-between;
+}
+
+.review-delete-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(239, 68, 68, 0.06);
+    color: #ef4444;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25);
+}
+
+.review-delete-btn:hover {
+    background: #ef4444;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -8px rgba(239, 68, 68, 0.7);
+}
+
+.review-delete-btn svg {
+    stroke-width: 2.2;
 }
 
 .review-item-badge {
@@ -855,17 +904,19 @@ body {
 }
 
 .team-modal-avatar {
-    width: 56px;
+    min-width: 56px;
     height: 56px;
+    padding: 0 var(--spacing-sm);
     background: rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-xl);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: var(--white);
     border: 2px solid rgba(255, 255, 255, 0.3);
+    white-space: nowrap;
 }
 
 .team-modal-info {
@@ -2222,6 +2273,158 @@ body {
     font-size: 0.65rem;
     font-weight: 600;
     text-transform: uppercase;
+}
+
+.you-badge-small {
+    display: inline-flex;
+    align-items: center;
+    background: var(--success-light);
+    color: var(--success);
+    padding: 2px 6px;
+    border-radius: var(--radius-full);
+    font-size: 0.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-left: 6px;
+}
+
+.review-actions-mini {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.btn-icon-mini {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-medium);
+}
+
+.btn-icon-mini:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-icon-mini.btn-danger:hover {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.consolidated-feedback-display {
+    padding: var(--spacing-lg);
+    background: var(--bg-lighter);
+    border-radius: var(--radius-lg);
+    border-left: 4px solid var(--primary-color);
+}
+
+.consolidated-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-md);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.consolidated-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-edit-report {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.btn-edit-report:hover {
+    background: #3b82f6;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-delete-report {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.btn-delete-report:hover {
+    background: #ef4444;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.consolidated-text {
+    color: var(--text-dark);
+    line-height: 1.7;
+    margin-bottom: var(--spacing-md);
+    font-size: 0.95rem;
+}
+
+.consolidated-feedback-display p {
+    color: var(--text-dark);
+    line-height: 1.6;
+    margin-bottom: var(--spacing-md);
+}
+
+.feedback-meta {
+    display: flex;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--text-medium);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-light);
+}
+
+.feedback-author,
+.feedback-date {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.feedback-meta svg {
+    color: var(--primary-color);
+}
+
+.published-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm);
+    background: var(--success-light);
+    color: var(--success);
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: var(--spacing-md);
+}
+
+.previous-review-card.current-user-review {
+    border-left-color: var(--success);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), var(--white));
 }
 
 .review-timestamp {

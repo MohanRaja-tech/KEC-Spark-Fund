@@ -359,7 +359,7 @@ body {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--spacing-lg);
 }
 
@@ -768,6 +768,34 @@ body {
 .timeline-date svg {
     width: 14px;
     height: 14px;
+}
+
+.timeline-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
+}
+
+.timeline-meta {
+    font-size: 0.8rem;
+    color: var(--text-medium);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.timeline-meta svg {
+    width: 14px;
+    height: 14px;
+    color: var(--primary);
+}
+
+.timeline-description {
+    font-size: 0.875rem;
+    color: var(--text-lighter);
+    font-style: italic;
+    margin-top: var(--spacing-xs);
 }
 
 .timeline-feedback {
@@ -1615,4 +1643,79 @@ body {
 ::selection {
     background: var(--primary-color);
     color: white;
+}
+
+/* ===========================
+   Faculty Feedback Styles
+   =========================== */
+.feedback-count-badge {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: var(--white);
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.feedback-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.feedback-item {
+    background: linear-gradient(135deg, var(--bg-lighter), var(--white));
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    transition: all 0.3s ease;
+}
+
+.feedback-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-light);
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.feedback-review-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    background: var(--bg-light);
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+}
+
+.feedback-date {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.feedback-content {
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    line-height: 1.7;
+    padding: var(--spacing-md);
+    background: var(--white);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    margin-bottom: var(--spacing-sm);
+    white-space: pre-wrap;
+}
+
+.feedback-author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-style: italic;
 }

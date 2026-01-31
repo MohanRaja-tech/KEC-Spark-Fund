@@ -148,27 +148,6 @@ def create_app(config_name='default'):
         return send_from_directory(frontend_folder, path)
 
     
-    # Initialize default admin user
-    with app.app_context():
-        try:
-            # Check if admin exists
-            admin_email = 'admin@kec.edu'
-            existing_admin = UserModel.find_by_email(admin_email)
-            
-            if not existing_admin:
-                admin = UserModel.create_user(
-                    name='Dr. Sarah Johnson',
-                    email=admin_email,
-                    password=app.config['DEFAULT_PASSWORD'],
-                    role='admin',
-                    added_by='System'
-                )
-                print(f"✅ Default admin user created: {admin_email}")
-            else:
-                print(f"ℹ️  Admin user already exists: {admin_email}")
-                
-        except Exception as e:
-            print(f"⚠️  Could not initialize admin user: {str(e)}")
     
     return app
 

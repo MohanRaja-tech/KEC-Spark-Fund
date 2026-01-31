@@ -6,30 +6,30 @@
 const API = {
     // Base URL - Change this if your backend runs on different port/host
     BASE_URL: 'http://127.0.0.1:5000/api',
-    
+
     // Token storage keys
     ACCESS_TOKEN_KEY: 'sparkfund_access_token',
     REFRESH_TOKEN_KEY: 'sparkfund_refresh_token',
     USER_KEY: 'sparkfund_user',
-    
+
     // ===========================
     // Token Management
     // ===========================
-    
+
     /**
      * Get stored access token
      */
     getAccessToken() {
         return localStorage.getItem(this.ACCESS_TOKEN_KEY);
     },
-    
+
     /**
      * Get stored refresh token
      */
     getRefreshToken() {
         return localStorage.getItem(this.REFRESH_TOKEN_KEY);
     },
-    
+
     /**
      * Store tokens after login
      */
@@ -39,14 +39,14 @@ const API = {
             localStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
         }
     },
-    
+
     /**
      * Store user data
      */
     setUser(user) {
         localStorage.setItem(this.USER_KEY, JSON.stringify(user));
     },
-    
+
     /**
      * Get stored user data
      */
@@ -54,7 +54,7 @@ const API = {
         const user = localStorage.getItem(this.USER_KEY);
         return user ? JSON.parse(user) : null;
     },
-    
+
     /**
      * Clear all stored data (logout)
      */
@@ -63,43 +63,43 @@ const API = {
         localStorage.removeItem(this.REFRESH_TOKEN_KEY);
         localStorage.removeItem(this.USER_KEY);
     },
-    
+
     /**
      * Check if user is authenticated
      */
     isAuthenticated() {
         return !!this.getAccessToken();
     },
-    
+
     // ===========================
     // HTTP Request Helper
     // ===========================
-    
+
     /**
      * Make an API request
      */
     async request(endpoint, options = {}) {
         const url = `${this.BASE_URL}${endpoint}`;
-        
+
         // Default headers
         const headers = {
             'Content-Type': 'application/json',
             ...options.headers
         };
-        
+
         // Add authorization header if token exists
         const token = this.getAccessToken();
         if (token) {
             headers['Authorization'] = `Bearer ${token}`;
         }
-        
+
         // Build request config
         const config = {
             method: options.method || 'GET',
             headers,
             ...options
         };
-        
+
         // Add body for POST/PUT requests
         if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
             config.body = JSON.stringify(options.body);
@@ -110,10 +110,10 @@ const API = {
                 delete headers['Content-Type'];
             }
         }
-        
+
         try {
             const response = await fetch(url, config);
-            
+
             // Handle 401 Unauthorized - try to refresh token
             if (response.status === 401) {
                 const refreshed = await this.refreshToken();
@@ -129,10 +129,10 @@ const API = {
                     return { success: false, message: 'Session expired' };
                 }
             }
-            
+
             const data = await response.json();
             return data;
-            
+
         } catch (error) {
             console.error('API Request Error:', error);
             return {
@@ -141,14 +141,14 @@ const API = {
             };
         }
     },
-    
+
     /**
      * Refresh access token
      */
     async refreshToken() {
         const refreshToken = this.getRefreshToken();
         if (!refreshToken) return false;
-        
+
         try {
             const response = await fetch(`${this.BASE_URL}/auth/refresh`, {
                 method: 'POST',
@@ -157,7 +157,7 @@ const API = {
                     'Authorization': `Bearer ${refreshToken}`
                 }
             });
-            
+
             if (response.ok) {
                 const data = await response.json();
                 if (data.success && data.access_token) {
@@ -171,11 +171,11 @@ const API = {
             return false;
         }
     },
-    
+
     // ===========================
     // Authentication API
     // ===========================
-    
+
     auth: {
         /**
          * Login user
@@ -185,22 +185,22 @@ const API = {
                 method: 'POST',
                 body: { email, password }
             });
-            
+
             if (response.success) {
                 API.setTokens(response.access_token, response.refresh_token);
                 API.setUser(response.user);
             }
-            
+
             return response;
         },
-        
+
         /**
          * Get current user
          */
         async getCurrentUser() {
             return await API.request('/auth/me');
         },
-        
+
         /**
          * Change password
          */
@@ -210,7 +210,7 @@ const API = {
                 body: { current_password: currentPassword, new_password: newPassword }
             });
         },
-        
+
         /**
          * Logout
          */
@@ -219,11 +219,11 @@ const API = {
             API.clearAuth();
         }
     },
-    
+
     // ===========================
     // Teams API
     // ===========================
-    
+
     teams: {
         /**
          * Get all teams
@@ -231,14 +231,14 @@ const API = {
         async getAll() {
             return await API.request('/teams');
         },
-        
+
         /**
          * Get single team
          */
         async getById(teamId) {
             return await API.request(`/teams/${teamId}`);
         },
-        
+
         /**
          * Register new team
          */
@@ -248,7 +248,7 @@ const API = {
                 body: teamData
             });
         },
-        
+
         /**
          * Update team
          */
@@ -258,7 +258,7 @@ const API = {
                 body: updateData
             });
         },
-        
+
         /**
          * Delete team
          */
@@ -267,7 +267,7 @@ const API = {
                 method: 'DELETE'
             });
         },
-        
+
         /**
          * Add team member
          */
@@ -277,7 +277,7 @@ const API = {
                 body: memberData
             });
         },
-        
+
         /**
          * Get team statistics
          */
@@ -285,11 +285,11 @@ const API = {
             return await API.request('/teams/stats');
         }
     },
-    
+
     // ===========================
     // Reviews API
     // ===========================
-    
+
     reviews: {
         /**
          * Get all reviews
@@ -297,14 +297,14 @@ const API = {
         async getAll() {
             return await API.request('/reviews');
         },
-        
+
         /**
          * Get single review
          */
         async getById(reviewId) {
             return await API.request(`/reviews/${reviewId}`);
         },
-        
+
         /**
          * Create new review
          */
@@ -314,7 +314,7 @@ const API = {
                 body: reviewData
             });
         },
-        
+
         /**
          * Delete review
          */
@@ -323,14 +323,14 @@ const API = {
                 method: 'DELETE'
             });
         },
-        
+
         /**
          * Get comments for a team's review
          */
         async getComments(reviewId, teamId) {
             return await API.request(`/reviews/${reviewId}/teams/${teamId}/comments`);
         },
-        
+
         /**
          * Add/Update review comment
          */
@@ -340,7 +340,7 @@ const API = {
                 body: commentData
             });
         },
-        
+
         /**
          * Delete comment
          */
@@ -349,14 +349,14 @@ const API = {
                 method: 'DELETE'
             });
         },
-        
+
         /**
          * Get consolidated report
          */
         async getConsolidatedReport(reviewId, teamId) {
             return await API.request(`/reviews/${reviewId}/teams/${teamId}/consolidated`);
         },
-        
+
         /**
          * Save consolidated report
          */
@@ -366,19 +366,33 @@ const API = {
                 body: reportData
             });
         },
-        
+
         /**
          * Get team review history
          */
         async getTeamHistory(teamId) {
             return await API.request(`/reviews/teams/${teamId}/history`);
+        },
+
+        /**
+         * Get published feedback for a team (accessible by team members)
+         */
+        async getPublishedFeedback(teamId) {
+            return await API.request(`/reviews/teams/${teamId}/published-feedback`);
+        },
+
+        /**
+         * Get public list of reviews (accessible by all authenticated users)
+         */
+        async getPublicList() {
+            return await API.request('/reviews/public/list');
         }
     },
-    
+
     // ===========================
     // Submissions API
     // ===========================
-    
+
     submissions: {
         /**
          * Get team submissions
@@ -386,7 +400,7 @@ const API = {
         async getByTeam(teamId) {
             return await API.request(`/submissions/team/${teamId}`);
         },
-        
+
         /**
          * Upload PPT file
          */
@@ -398,13 +412,13 @@ const API = {
             if (reviewId) {
                 formData.append('review_id', reviewId);
             }
-            
+
             return await API.request('/submissions/upload', {
                 method: 'POST',
                 body: formData
             });
         },
-        
+
         /**
          * Submit Google Drive link
          */
@@ -414,24 +428,24 @@ const API = {
                 drive_link: driveLink,
                 review_phase: reviewPhase
             };
-            
+
             if (reviewId) {
                 data.review_id = reviewId;
             }
-            
+
             return await API.request('/submissions/submit-drive-link', {
                 method: 'POST',
                 body: data
             });
         },
-        
+
         /**
          * Get download URL
          */
         getDownloadUrl(submissionId) {
             return `${API.BASE_URL}/submissions/download/${submissionId}`;
         },
-        
+
         /**
          * Delete submission
          */
@@ -441,11 +455,11 @@ const API = {
             });
         }
     },
-    
+
     // ===========================
     // Admin API
     // ===========================
-    
+
     admin: {
         /**
          * Get all users
@@ -453,7 +467,7 @@ const API = {
         async getUsers() {
             return await API.request('/admin/users');
         },
-        
+
         /**
          * Add new user
          */
@@ -463,7 +477,7 @@ const API = {
                 body: userData
             });
         },
-        
+
         /**
          * Update user
          */
@@ -473,7 +487,7 @@ const API = {
                 body: updateData
             });
         },
-        
+
         /**
          * Delete user
          */
@@ -482,7 +496,7 @@ const API = {
                 method: 'DELETE'
             });
         },
-        
+
         /**
          * Reset user password
          */
@@ -491,14 +505,14 @@ const API = {
                 method: 'POST'
             });
         },
-        
+
         /**
          * Get dashboard statistics
          */
         async getDashboardStats() {
             return await API.request('/admin/dashboard-stats');
         },
-        
+
         /**
          * Global search
          */

@@ -28,12 +28,11 @@ class TeamModel:
             'leader': {
                 'name': data['leader_name'],
                 'roll_number': data['leader_roll'],
-                'email': data['leader_email'],
+                'email': data['leader_email'].lower().strip() if data.get('leader_email') else '',
                 'phone': data['leader_phone']
             },
             'mentor': {
                 'name': data['mentor_name'],
-                'email': data.get('mentor_email'),
                 'phone': data.get('mentor_phone')
             },
             'members': data.get('members', []),
@@ -64,12 +63,14 @@ class TeamModel:
     def find_by_member_email(email):
         """Find team by member email (leader or member)"""
         collection = TeamModel.get_collection()
+        import re
         email = email.lower().strip()
+        # Use case-insensitive regex to match emails (handles legacy data with non-normalized emails)
+        email_regex = re.compile(f'^{re.escape(email)}$', re.IGNORECASE)
         return collection.find_one({
             '$or': [
-                {'leader.email': email},
-                {'mentor.email': email},
-                {'members.email': email}
+                {'leader.email': email_regex},
+                {'members.email': email_regex}
             ]
         })
     
@@ -124,7 +125,7 @@ class TeamModel:
         member = {
             'name': member_data['name'],
             'roll_number': member_data['roll_number'],
-            'email': member_data.get('email', '')
+            'email': member_data.get('email', '').lower().strip() if member_data.get('email') else ''
         }
         
         collection.update_one(

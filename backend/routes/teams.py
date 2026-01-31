@@ -188,12 +188,10 @@ def update_team(team_id):
             update_data['leader'] = leader
         
         # Update mentor info
-        if any(data.get(f'mentor_{field}') for field in ['name', 'email', 'phone']):
+        if any(data.get(f'mentor_{field}') for field in ['name', 'phone']):
             mentor = team.get('mentor', {})
             if data.get('mentor_name'):
                 mentor['name'] = data['mentor_name']
-            if data.get('mentor_email'):
-                mentor['email'] = data['mentor_email']
             if data.get('mentor_phone'):
                 mentor['phone'] = data['mentor_phone']
             update_data['mentor'] = mentor

@@ -1067,6 +1067,9 @@ h6 {
 .section-header {
     text-align: center;
     margin-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .section-tag {
@@ -1083,6 +1086,7 @@ h6 {
     margin-bottom: 20px;
     text-transform: uppercase;
     letter-spacing: 1px;
+    order: 1;
 }
 
 .section-tag-gold {
@@ -1095,9 +1099,10 @@ h6 {
     font-size: 3rem;
     font-weight: 800;
     color: var(--text-dark);
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     position: relative;
     display: inline-block;
+    order: 0;
 }
 
 .section-title span {
@@ -1118,6 +1123,7 @@ h6 {
     max-width: 600px;
     margin: 0 auto;
     line-height: 1.8;
+    order: 2;
 }
 
 .section-description-white {
@@ -2323,6 +2329,7 @@ h6 {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
+
 .modal-download-btn {
     background-color: #2563eb;
     color: white;
@@ -2335,7 +2342,8 @@ h6 {
 }
 
 .modal-download-btn:hover {
-    background-color: #1e4fd8; /* darker blue on hover */
+    background-color: #1e4fd8;
+    /* darker blue on hover */
     color: white;
 }
 

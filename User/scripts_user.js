@@ -6,8 +6,11 @@
 // ===========================
 // Global Variables
 // ===========================
+let publishedReviewCount = 0;
 let selectedFile = null;
 let currentTeam = null;
+let currentUser = null;  // Store current logged-in user
+let allReviews = []; // Store all reviews from the system
 
 // ===========================
 // Initialization
@@ -23,10 +26,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadCurrentUser();
 
     // Load dashboard data if on dashboard page
-    if (document.getElementById('reviewsTimeline')) {
-        await loadDashboardData();
-        setupDragDrop();
-    }
+    await loadDashboardData();
+    setupDragDrop();
 
     // Setup registration form if on registration page
     if (document.getElementById('registrationForm')) {
@@ -44,7 +45,15 @@ async function loadCurrentUser() {
     try {
         const response = await API.auth.getCurrentUser();
         if (response.success) {
+            currentUser = response.user;  // Store user globally
             updateUserUI(response.user);
+
+            // Auto-fill leader email on registration form with logged-in user's email
+            const leaderEmailField = document.getElementById('teamLeadEmail');
+            if (leaderEmailField && currentUser.email) {
+                leaderEmailField.value = currentUser.email;
+                leaderEmailField.readOnly = true;  // Make it read-only so user can't change it
+            }
         } else {
             console.error('Failed to load user:', response.message);
             API.clearAuth();
@@ -73,6 +82,11 @@ function getInitials(name) {
 // ===========================
 async function loadDashboardData() {
     try {
+        // First, fetch all reviews from the system
+        await loadAllReviews();
+
+        updateNextReviewCard();   // 🔥 ADD THIS
+
         // Fetch My Team
         const response = await API.request('/teams/my-team');
 
@@ -84,9 +98,14 @@ async function loadDashboardData() {
             if (response.team.has_submission) {
                 await loadUploadHistory(currentTeam.id);
             }
+
+            // Load published feedback for the team
+            await loadPublishedFeedback(currentTeam.id);
         } else {
             // No team found - UI remains in "Not Registered" state (default HTML)
             console.log('No team registered for this user.');
+            // Still show the reviews timeline even if not registered
+
         }
 
     } catch (error) {
@@ -94,6 +113,61 @@ async function loadDashboardData() {
         showToast('Failed to load dashboard data', 'error');
     }
 }
+
+async function loadAllReviews() {
+    try {
+        const response = await API.reviews.getPublicList();
+        if (response.success) {
+            allReviews = response.reviews || [];
+            console.log('Loaded reviews:', allReviews);
+        }
+    } catch (error) {
+        console.error('Error loading reviews:', error);
+        allReviews = [];
+    }
+}
+function updateNextReviewCard() {
+    const nextReviewDateEl = document.getElementById('nextReviewDate');
+    const nextReviewNameEl = document.getElementById('nextReviewName');
+
+    if (!nextReviewDateEl || !nextReviewNameEl) return;
+
+    if (!allReviews || allReviews.length === 0) {
+        nextReviewDateEl.textContent = '-';
+        nextReviewNameEl.textContent = 'No reviews scheduled';
+        return;
+    }
+
+    // Remove completed reviews (published consolidated reports)
+    const completedReviewNames = new Set();
+
+    if (Array.isArray(window.publishedReviewCount) === false) {
+        // publishedReviewCount is a number, not array → skip name filtering
+    }
+
+    // Filter only upcoming reviews
+    const upcomingReviews = allReviews.filter(review => {
+        if (!review.review_date) return false;
+        return new Date(review.review_date) >= new Date();
+    });
+
+    if (upcomingReviews.length === 0) {
+        nextReviewDateEl.textContent = '-';
+        nextReviewNameEl.textContent = 'All reviews completed';
+        return;
+    }
+
+    // Sort by nearest date
+    upcomingReviews.sort(
+        (a, b) => new Date(a.review_date) - new Date(b.review_date)
+    );
+
+    const nextReview = upcomingReviews[0];
+
+    nextReviewDateEl.textContent = formatDate(nextReview.review_date);
+    nextReviewNameEl.textContent = nextReview.name || 'Upcoming Review';
+}
+
 
 function updateDashboardUI(team) {
     // Update Registration Status
@@ -117,13 +191,10 @@ function updateDashboardUI(team) {
     updateElementText('teamLeadDisplay', team.leader.name);
     updateElementText('mentorDisplay', team.mentor.name);
 
-    // Update Submissions/Reviews Progress (Mock logic for progress based on submission count or specific logic?)
-    // For now, let's just assume 1 submission = Review 1 done, etc. 
-    // Or we can rely on `team.submissions` if we added that to the backend response?
-    // The backend `to_dict(include_submissions=True)` was used, so `team.submissions` might be available if I changed the route.
-    // I did add `include_submissions=True` in `get_my_team`.
-
-    updateReviewsProgress(team.submissions || []);
+    // Update Submissions/Reviews Progress
+    // Use the submissions array from the team data
+    const submissions = team.submissions || [];
+    updateReviewsProgress(submissions);
 }
 
 function updateElementText(id, value) {
@@ -134,11 +205,10 @@ function updateElementText(id, value) {
 }
 
 function updateReviewsProgress(submissions) {
-    // Logic: Count unique review phases or just number of submissions?
-    // Let's assume number of submissions for now.
+    // Count completed reviews based on actual reviews in the system
     const completedReviews = submissions.length;
-    const totalReviews = 4;
-    const percentage = Math.min((completedReviews / totalReviews) * 100, 100);
+    const totalReviews = allReviews.length;
+    const percentage = totalReviews > 0 ? Math.min((completedReviews / totalReviews) * 100, 100) : 0;
 
     const completedElement = document.getElementById('completedReviews');
     const progressBar = document.getElementById('reviewProgress');
@@ -146,29 +216,84 @@ function updateReviewsProgress(submissions) {
     if (completedElement) completedElement.textContent = completedReviews;
     if (progressBar) progressBar.style.width = `${percentage}%`;
 
-    // Update Timeline items
-    // This assumes submissions correspond 1-to-1 with reviews in order
-    // Ideally, submissions would have a 'review_phase' field.
-    // In submissions.py upload: 'review_phase': review_phase
+    // Populate the timeline
+}
 
-    document.querySelectorAll('.timeline-item').forEach((item, index) => {
-        // Reset
-        item.classList.remove('completed');
-        item.querySelector('.timeline-status').textContent = 'Upcoming';
-        item.querySelector('.timeline-status').classList.remove('completed');
-        item.querySelector('.timeline-status').classList.add('upcoming');
+function populateReviewsTimeline(submissions) {
+    const timelineContainer = document.getElementById('reviewsTimeline');
 
-        // Mark completed if we have a submission for this phase
-        // Assuming index 0 is Review 1, etc.
-        // This is a simplification.
-        if (index < completedReviews) {
-            item.classList.add('completed');
-            item.querySelector('.timeline-status').textContent = 'Completed';
-            item.querySelector('.timeline-status').classList.remove('upcoming');
-            item.querySelector('.timeline-status').classList.add('completed');
+    if (!timelineContainer) return;
+
+    // Check if there are any reviews in the system
+    if (!allReviews || allReviews.length === 0) {
+        timelineContainer.innerHTML = `
+            <div class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <p>No reviews created yet</p>
+                <span>Review phases will appear here once created by admin</span>
+            </div>
+        `;
+        return;
+    }
+
+    // Map submissions by review_id for quick lookup
+    const submissionMap = {};
+    submissions.forEach(sub => {
+        const reviewId = sub.review_id;
+        if (reviewId && !submissionMap[reviewId]) {
+            submissionMap[reviewId] = sub;
         }
     });
 
+    // Generate timeline HTML using actual reviews
+    const timelineHTML = allReviews.map((review, index) => {
+        const submission = submissionMap[review.id];
+        const isCompleted = !!submission;
+
+        return `
+            <div class="timeline-item ${isCompleted ? 'completed' : ''}">
+                <div class="timeline-marker">
+                    ${isCompleted ? `
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    ` : `<span>${index + 1}</span>`}
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <h4>${review.name}</h4>
+                        <span class="timeline-status ${isCompleted ? 'completed' : 'upcoming'}">
+                            ${isCompleted ? 'Completed' : 'Upcoming'}
+                        </span>
+                    </div>
+                    ${isCompleted ? `
+                        <div class="timeline-details">
+                            <div class="timeline-meta">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                Submitted on ${formatDate(submission.uploaded_at)}
+                            </div>
+                            <div class="timeline-meta">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                                ${submission.file_name || 'Google Drive Link'}
+                            </div>
+                        </div>
+                    ` : `
+                        <p class="timeline-description">Not yet submitted</p>
+                    `}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    timelineContainer.innerHTML = timelineHTML;
 }
 
 // ===========================
@@ -240,6 +365,78 @@ function displayUploadHistory(history) {
     `).join('');
 }
 
+// ===========================
+// Published Feedback
+// ===========================
+async function loadPublishedFeedback(teamId) {
+    console.log('Loading published feedback for team:', teamId);
+    try {
+        const response = await API.reviews.getPublishedFeedback(teamId);
+        console.log('Published feedback response:', response);
+
+        const feedbackCard = document.getElementById('feedbackCard');
+        const feedbackList = document.getElementById('feedbackList');
+        const feedbackCountBadge = document.getElementById('feedbackCountBadge');
+
+
+        const reviewsStat = document.getElementById('reviewsStat');
+        const progressBar = document.getElementById('reviewProgress');
+
+        if (response.success && Array.isArray(response.feedback)) {
+
+
+            publishedReviewCount = response.feedback.length;
+
+            // 🔥 UPDATE HEADER "REVIEWS COMPLETED"
+            if (reviewsStat) {
+                const totalReviews = allReviews.length;  // Don't default to 1
+                reviewsStat.textContent = `${publishedReviewCount}/${totalReviews}`;
+            }
+
+            // 🔥 UPDATE PROGRESS BAR
+            if (progressBar) {
+                const totalReviews = allReviews.length;
+                const percentage = totalReviews > 0 ? Math.min((publishedReviewCount / totalReviews) * 100, 100) : 0;
+                progressBar.style.width = `${percentage}%`;
+            }
+
+            // SHOW / HIDE FEEDBACK CARD
+            if (publishedReviewCount > 0) {
+                if (feedbackCard) feedbackCard.style.display = 'block';
+                if (feedbackCountBadge) feedbackCountBadge.textContent = publishedReviewCount;
+
+                // Render feedback items
+                if (feedbackList) {
+                    feedbackList.innerHTML = response.feedback.map(item => `
+                        <div class="feedback-item">
+                            <div class="feedback-header">
+                                <span class="feedback-review-name">${item.review_name}</span>
+                                <span class="feedback-date">${formatDate(item.updated_at)}</span>
+                            </div>
+                            <div class="feedback-content">${item.content}</div>
+                            <div class="feedback-author">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                By ${item.updated_by || 'Faculty'}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                // No published feedback
+                if (feedbackCard) feedbackCard.style.display = 'none';
+            }
+
+        }
+    } catch (error) {
+        console.error('Error loading published feedback:', error);
+    }
+}
+
+
 async function downloadSubmission(submissionId) {
     const downloadUrl = API.submissions.getDownloadUrl(submissionId);
 
@@ -251,21 +448,46 @@ async function downloadSubmission(submissionId) {
         });
 
         if (response.ok) {
+            const contentType = response.headers.get('content-type');
+
+            // Check if it's a JSON response (Google Drive link)
+            if (contentType && contentType.includes('application/json')) {
+                const data = await response.json();
+                if (data.type === 'drive_link' && data.drive_link) {
+                    // Open Google Drive link in new tab
+                    window.open(data.drive_link, '_blank');
+                    showToast('Opening Google Drive link...', 'success');
+                    return;
+                }
+            }
+
+            // Otherwise, it's a file download
             const blob = await response.blob();
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            // Try to get filename from header or fallback
-            a.download = 'presentation.pptx';
+
+            // Try to get filename from Content-Disposition header or fallback
+            const disposition = response.headers.get('content-disposition');
+            let filename = 'presentation.pptx';
+            if (disposition) {
+                const filenameMatch = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                if (filenameMatch && filenameMatch[1]) {
+                    filename = filenameMatch[1].replace(/['"]/g, '');
+                }
+            }
+
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             window.URL.revokeObjectURL(url);
+            showToast('Download started...', 'success');
         } else {
             showToast('Failed to download file', 'error');
         }
     } catch (e) {
-        console.error(e);
+        console.error('Download error:', e);
         showToast('Download failed', 'error');
     }
 }
@@ -298,21 +520,16 @@ async function handleRegistration(event) {
     btn.disabled = true;
     btn.textContent = 'Registering...';
 
-    // Collect Data
+    // Collect Data - Use logged-in user's email to ensure team lookup works
     const formData = {
         project_name: form.projectName.value,
         team_name: form.teamName.value,
         leader_name: form.teamLeadName.value,
         leader_roll: form.teamLeadRoll.value,
-        leader_email: form.teamLeadEmail.value,
+        leader_email: currentUser ? currentUser.email : form.teamLeadEmail.value,  // Use logged-in user's email
         leader_phone: form.teamLeadPhone.value,
         mentor_name: form.mentorName.value,
-        mentor_contact: form.mentorContact.value, // Note: Backend expects mentor_email/phone separate or just mentor dict?
-        // Backend create_team expects: mentor_name, mentor_email, mentor_phone
-        // Frontend form has 'mentorContact'. Let's map it to phone for now or email if it looks like one.
-        // Simple heuristic:
-        mentor_email: form.mentorContact.value.includes('@') ? form.mentorContact.value : '',
-        mentor_phone: !form.mentorContact.value.includes('@') ? form.mentorContact.value : ''
+        mentor_phone: form.mentorContact.value  // Mentor contact is just phone number
     };
 
     try {
@@ -580,9 +797,15 @@ function hideToast() {
     if (toast) toast.classList.remove('active');
 }
 
-function handleLogout() {
+async function handleLogout() {
     if (confirm('Are you sure you want to logout?')) {
-        API.auth.logout(); // This is async but we don't need to wait for backend really
+        try {
+            await API.auth.logout();
+        } catch (error) {
+            console.error('Logout error:', error);
+            // Clear auth anyway even if API call fails
+            API.clearAuth();
+        }
         window.location.href = '../Login/login.html';
     }
 }
